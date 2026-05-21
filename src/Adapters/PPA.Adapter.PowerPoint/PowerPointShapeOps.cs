@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using PPA.Core.Abstraction;
+using PPA.Logging;
 using NETOP = NetOffice.PowerPointApi;
 
 namespace PPA.Adapter.PowerPoint
@@ -10,6 +12,12 @@ namespace PPA.Adapter.PowerPoint
 	/// </summary>
 	public class PowerPointShapeOps : IShapeOperations
 	{
+		private readonly ILogger _logger;
+
+		public PowerPointShapeOps(ILogger logger = null)
+		{
+			_logger = logger ?? NullLogger.Instance;
+		}
 		public ShapeRect GetBounds(object shape)
 		{
 			var netShape = shape as NETOP.Shape;
@@ -58,8 +66,9 @@ namespace PPA.Adapter.PowerPoint
 			{
 				return netShape.HasTable == NetOffice.OfficeApi.Enums.MsoTriState.msoTrue;
 			}
-			catch
+			catch (Exception ex)
 			{
+				_logger.LogDebug($"PowerPointShapeOps 操作失败: {ex.Message}");
 				return false;
 			}
 		}
@@ -73,8 +82,9 @@ namespace PPA.Adapter.PowerPoint
 			{
 				return netShape.HasChart == NetOffice.OfficeApi.Enums.MsoTriState.msoTrue;
 			}
-			catch
+			catch (Exception ex)
 			{
+				_logger.LogDebug($"PowerPointShapeOps 操作失败: {ex.Message}");
 				return false;
 			}
 		}
@@ -88,8 +98,9 @@ namespace PPA.Adapter.PowerPoint
 			{
 				return netShape.Type == NetOffice.OfficeApi.Enums.MsoShapeType.msoTextBox;
 			}
-			catch
+			catch (Exception ex)
 			{
+				_logger.LogDebug($"PowerPointShapeOps 操作失败: {ex.Message}");
 				return false;
 			}
 		}
@@ -103,8 +114,9 @@ namespace PPA.Adapter.PowerPoint
 			{
 				return netShape.Type == NetOffice.OfficeApi.Enums.MsoShapeType.msoGroup;
 			}
-			catch
+			catch (Exception ex)
 			{
+				_logger.LogDebug($"PowerPointShapeOps 操作失败: {ex.Message}");
 				return false;
 			}
 		}
@@ -121,8 +133,9 @@ namespace PPA.Adapter.PowerPoint
 				slide?.Shapes.Paste();
 				return slide?.Shapes[slide.Shapes.Count];
 			}
-			catch
+			catch (Exception ex)
 			{
+				_logger.LogDebug($"PowerPointShapeOps 操作失败: {ex.Message}");
 				return null;
 			}
 		}
@@ -134,7 +147,7 @@ namespace PPA.Adapter.PowerPoint
 			{
 				netShape?.Delete();
 			}
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"PowerPointShapeOps 操作失败: {ex.Message}"); }
 		}
 
 		public bool GetVisible(object shape)
@@ -146,8 +159,9 @@ namespace PPA.Adapter.PowerPoint
 			{
 				return netShape.Visible == NetOffice.OfficeApi.Enums.MsoTriState.msoTrue;
 			}
-			catch
+			catch (Exception ex)
 			{
+				_logger.LogDebug($"PowerPointShapeOps 操作失败: {ex.Message}");
 				return true;
 			}
 		}
@@ -163,7 +177,7 @@ namespace PPA.Adapter.PowerPoint
 					? NetOffice.OfficeApi.Enums.MsoTriState.msoTrue
 					: NetOffice.OfficeApi.Enums.MsoTriState.msoFalse;
 			}
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"PowerPointShapeOps 操作失败: {ex.Message}"); }
 		}
 
 		public object CreateRectangle(ISlideContext slide, ShapeRect bounds)
@@ -187,8 +201,9 @@ namespace PPA.Adapter.PowerPoint
 
 				return shape;
 			}
-			catch
+			catch (Exception ex)
 			{
+				_logger.LogDebug($"PowerPointShapeOps 操作失败: {ex.Message}");
 				return null;
 			}
 		}
@@ -217,8 +232,9 @@ namespace PPA.Adapter.PowerPoint
 					list.Add(items[i]);
 				return list;
 			}
-			catch
+			catch (Exception ex)
 			{
+				_logger.LogDebug($"PowerPointShapeOps 操作失败: {ex.Message}");
 				return Enumerable.Empty<object>();
 			}
 		}

@@ -1,4 +1,6 @@
+using System;
 using PPA.Core.Abstraction;
+using PPA.Logging;
 
 namespace PPA.Adapter.WPS
 {
@@ -7,18 +9,24 @@ namespace PPA.Adapter.WPS
 	/// </summary>
 	public class WPSTableOps : ITableOperations
 	{
+		private readonly ILogger _logger;
+
+		public WPSTableOps(ILogger logger = null)
+		{
+			_logger = logger ?? NullLogger.Instance;
+		}
 		public int GetRowCount(object table)
 		{
 			dynamic dynTable = table;
 			try { return dynTable?.Rows?.Count ?? 0; }
-			catch { return 0; }
+			catch (Exception ex) { _logger.LogDebug($"WPSTableOps 操作失败: {ex.Message}"); return 0; }
 		}
 
 		public int GetColumnCount(object table)
 		{
 			dynamic dynTable = table;
 			try { return dynTable?.Columns?.Count ?? 0; }
-			catch { return 0; }
+			catch (Exception ex) { _logger.LogDebug($"WPSTableOps 操作失败: {ex.Message}"); return 0; }
 		}
 
 		public object GetCell(object table, int row, int col)
@@ -27,7 +35,7 @@ namespace PPA.Adapter.WPS
 			if (dynTable == null) return null;
 
 			try { return dynTable.Cell(row, col); }
-			catch { return null; }
+			catch (Exception ex) { _logger.LogDebug($"WPSTableOps 操作失败: {ex.Message}"); return null; }
 		}
 
 		public void SetCellText(object cell, string text)
@@ -43,7 +51,7 @@ namespace PPA.Adapter.WPS
 					textRange.Text = text ?? string.Empty;
 				}
 			}
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"WPSTableOps 操作失败: {ex.Message}"); }
 		}
 
 		public string GetCellText(object cell)
@@ -55,8 +63,9 @@ namespace PPA.Adapter.WPS
 			{
 				return dynCell.Shape?.TextFrame?.TextRange?.Text ?? string.Empty;
 			}
-			catch
+			catch (Exception ex)
 			{
+				_logger.LogDebug($"WPSTableOps 操作失败: {ex.Message}");
 				return string.Empty;
 			}
 		}
@@ -75,7 +84,7 @@ namespace PPA.Adapter.WPS
 				fill.Solid();
 				fill.ForeColor.RGB = colorRgb;
 			}
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"WPSTableOps 操作失败: {ex.Message}"); }
 		}
 
 		public int GetCellBackground(object cell)
@@ -84,7 +93,7 @@ namespace PPA.Adapter.WPS
 			if (dynCell == null) return 0;
 
 			try { return dynCell.Shape?.Fill?.ForeColor?.RGB ?? 0; }
-			catch { return 0; }
+			catch (Exception ex) { _logger.LogDebug($"WPSTableOps 操作失败: {ex.Message}"); return 0; }
 		}
 
 		public void SetBorderStyle(object cell, BorderEdge edge, BorderStyle style)
@@ -110,7 +119,7 @@ namespace PPA.Adapter.WPS
 					SetSingleBorder(borders[borderType], style);
 				}
 			}
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"WPSTableOps 操作失败: {ex.Message}"); }
 		}
 
 		private void SetSingleBorder(dynamic border, BorderStyle style)
@@ -129,7 +138,7 @@ namespace PPA.Adapter.WPS
 				border.Weight = style.Weight;
 				border.ForeColor.RGB = style.Color;
 			}
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"WPSTableOps 操作失败: {ex.Message}"); }
 		}
 
 		private int ConvertEdgeToType(BorderEdge edge)
@@ -148,28 +157,28 @@ namespace PPA.Adapter.WPS
 		{
 			dynamic dynTable = table;
 			try { return (float)(dynTable?.Rows[row].Height ?? 0); }
-			catch { return 0; }
+			catch (Exception ex) { _logger.LogDebug($"WPSTableOps 操作失败: {ex.Message}"); return 0; }
 		}
 
 		public void SetRowHeight(object table, int row, float height)
 		{
 			dynamic dynTable = table;
 			try { if (dynTable != null) dynTable.Rows[row].Height = height; }
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"WPSTableOps 操作失败: {ex.Message}"); }
 		}
 
 		public float GetColumnWidth(object table, int column)
 		{
 			dynamic dynTable = table;
 			try { return (float)(dynTable?.Columns[column].Width ?? 0); }
-			catch { return 0; }
+			catch (Exception ex) { _logger.LogDebug($"WPSTableOps 操作失败: {ex.Message}"); return 0; }
 		}
 
 		public void SetColumnWidth(object table, int column, float width)
 		{
 			dynamic dynTable = table;
 			try { if (dynTable != null) dynTable.Columns[column].Width = width; }
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"WPSTableOps 操作失败: {ex.Message}"); }
 		}
 
 		public void MergeCells(object table, int startRow, int startCol, int endRow, int endCol)
@@ -183,14 +192,14 @@ namespace PPA.Adapter.WPS
 				dynamic endCell = dynTable.Cell(endRow, endCol);
 				startCell?.Merge(endCell);
 			}
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"WPSTableOps 操作失败: {ex.Message}"); }
 		}
 
 		public void SplitCell(object cell, int rows, int cols)
 		{
 			dynamic dynCell = cell;
 			try { dynCell?.Split(rows, cols); }
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"WPSTableOps 操作失败: {ex.Message}"); }
 		}
 	}
 }

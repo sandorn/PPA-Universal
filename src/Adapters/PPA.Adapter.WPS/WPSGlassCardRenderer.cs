@@ -41,10 +41,12 @@ namespace PPA.Adapter.WPS
 
 				_logger.LogInformation("开始在 WPS 上创建形状");
 
+			using var cleanup = new WPSHelper.ComCleanup();
+
 				// 2. 创建圆角矩形 (msoShapeRoundedRectangle = 5)
 				// WPS dynamic 调用 AddShape
 				dynamic shapes = slide.Shapes;
-				dynamic shape = shapes.AddShape(5, rect.Left, rect.Top, rect.Width, rect.Height);
+				dynamic shape = cleanup.Track(shapes.AddShape(WPSHelper.ShapeTypeId.RoundedRectangle, rect.Left, rect.Top, rect.Width, rect.Height));
 
 				// 设置名称
 				try { shape.Name = "PPA_GlassCard_" + DateTime.Now.Ticks; } catch { }
@@ -55,7 +57,7 @@ namespace PPA.Adapter.WPS
 				{
 					shape.Line.Visible = -1; // msoTrue
 					shape.Line.Weight = config.BorderWidth;
-					shape.Line.ForeColor.RGB = 16777215; // White
+					shape.Line.ForeColor.RGB = WPSHelper.RgbColor.White;
 				}
 				else
 				{
@@ -65,30 +67,31 @@ namespace PPA.Adapter.WPS
 				// 填充：WPS 对渐变停靠点支持不稳定，这里简化为白色半透明填充，保证有明显的透明感
 				try
 				{
-					dynamic fill = shape.Fill;
+					dynamic fill = cleanup.Track(shape.Fill);
 					fill.Visible = -1; // msoTrue
 					try { fill.Solid(); } catch { }
-					fill.ForeColor.RGB = 16777215; // White
+					fill.ForeColor.RGB = WPSHelper.RgbColor.White;
 												   // 使用略高透明度，让背景内容更明显透出
 					fill.Transparency = 0.35f;
 				}
 				catch
 				{
 					// 渐变应用失败时，退回到简单半透明填充
-					shape.Fill.Visible = -1; // msoTrue
-					try { shape.Fill.Solid(); } catch { }
-					shape.Fill.ForeColor.RGB = 16777215; // White
-					shape.Fill.Transparency = 0.4f; // 稍明显的透明度
+					dynamic fill2 = cleanup.Track(shape.Fill);
+						fill2.Visible = -1; // msoTrue
+						try { fill2.Solid(); } catch { }
+					fill2.ForeColor.RGB = WPSHelper.RgbColor.White;
+						fill2.Transparency = 0.4f; // 稍明显的透明度
 				}
 
 				// 阴影：右下角柔和阴影（增强强度，确保在 WPS 中可见）
 				try
 				{
-					dynamic shadow = shape.Shadow;
+					dynamic shadow = cleanup.Track(shape.Shadow);
 					shadow.Style = 1; // msoShadowStyleOuterShadow
 					shadow.Type = 1; // msoShadow1
 					shadow.Visible = -1;  // True
-					shadow.ForeColor.RGB = 0x000000;
+					shadow.ForeColor.RGB = WPSHelper.RgbColor.Black;
 					shadow.OffsetX = 10f;
 					shadow.OffsetY = 10f;
 					shadow.Transparency = 0.8f;
@@ -96,12 +99,11 @@ namespace PPA.Adapter.WPS
 					shadow.Blur = blurRadius; // 模糊 10 磅
 					shadow.Size = 100f;
 
-					// 验证设置是否生效
-					Console.WriteLine($"阴影类型: {shadow.Type}");
-					Console.WriteLine($"透明度: {shadow.Transparency}");
-					Console.WriteLine($"X偏移: {shadow.OffsetX}");
-					Console.WriteLine($"Y偏移: {shadow.OffsetY}");
-					Console.WriteLine($"模糊半径: {shadow.Blur}");
+
+
+
+
+
 				}
 				catch { }
 

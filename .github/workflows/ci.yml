@@ -17,6 +17,17 @@ jobs:
         with:
           dotnet-version: "8.0.x"
 
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('src/**/*.csproj', 'tests/**/*.csproj') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-
+
+      - name: Check code formatting
+        run: dotnet format src/PPA.Layered.sln --verify-no-changes
+
       - name: Restore, build, test (Release)
         run: |
           dotnet build src/PPA.Layered.sln -c Release

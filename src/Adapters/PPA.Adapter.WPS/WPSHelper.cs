@@ -14,10 +14,10 @@ namespace PPA.Adapter.WPS
 		public static readonly string[] WPSProgIDs = new[]
 		{
 			"KWPP.Application",      // WPS 演示 (Kingsoft)
-            "Wpp.Application",       // WPS 演示 (另一种 ProgID)
-            "WPS.Application",       // WPS 通用
-            "KPresentation.Application" // WPS 国际版
-        };
+			"Wpp.Application",       // WPS 演示 (另一种 ProgID)
+			"WPS.Application",       // WPS 通用
+			"KPresentation.Application" // WPS 国际版
+		};
 
 		/// <summary>
 		/// 检测 WPS 是否已安装
@@ -84,7 +84,7 @@ namespace PPA.Adapter.WPS
 		/// </summary>
 		public static void SafeRelease(object comObject)
 		{
-			if (comObject != null)
+			if (comObject != null && Marshal.IsComObject(comObject))
 			{
 				try
 				{
@@ -94,6 +94,29 @@ namespace PPA.Adapter.WPS
 				{
 					// 忽略释放错误
 				}
+			}
+		}
+
+		/// <summary>
+		/// COM 对象跟踪清理器 — 收集 dynamic COM 对象并在 Dispose 时逆序释放。
+		/// 用法：using var cleanup = new ComCleanup(); shape = cleanup.Track(slide.Shapes.AddShape(...));
+		/// </summary>
+		public sealed class ComCleanup : IDisposable
+		{
+			private readonly System.Collections.Generic.List<object> _tracked = new System.Collections.Generic.List<object>();
+
+			public T Track<T>(T comObject)
+			{
+				if (comObject != null && Marshal.IsComObject(comObject))
+					_tracked.Add(comObject);
+				return comObject;
+			}
+
+			public void Dispose()
+			{
+				for (int i = _tracked.Count - 1; i >= 0; i--)
+					SafeRelease(_tracked[i]);
+				_tracked.Clear();
 			}
 		}
 
@@ -116,6 +139,26 @@ namespace PPA.Adapter.WPS
 			{
 				return false;
 			}
+		}
+
+		/// <summary>
+		/// 常用 MsoShapeType 值（WPS dynamic 调用 AddShape 时使用）
+		/// </summary>
+		public static class ShapeTypeId
+		{
+			public const int Rectangle = 1;         // msoShapeRectangle
+			public const int RoundedRectangle = 5;  // msoShapeRoundedRectangle
+			public const int Group = 6;             // msoGroup
+			public const int TextBox = 17;          // msoTextBox
+		}
+
+		/// <summary>
+		/// 常用 RGB 颜色常量
+		/// </summary>
+		public static class RgbColor
+		{
+			public const int White = 16777215;   // 0xFFFFFF
+			public const int Black = 0x000000;
 		}
 
 		/// <summary>

@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using PPA.Core.Abstraction;
+using PPA.Logging;
 using NETOP = NetOffice.PowerPointApi;
 
 namespace PPA.Adapter.PowerPoint
@@ -9,6 +11,12 @@ namespace PPA.Adapter.PowerPoint
 	/// </summary>
 	public class PowerPointSlideOps : ISlideOperations
 	{
+		private readonly ILogger _logger;
+
+		public PowerPointSlideOps(ILogger logger = null)
+		{
+			_logger = logger ?? NullLogger.Instance;
+		}
 		public IEnumerable<object> GetShapes(object slide)
 		{
 			var netSlide = slide as NETOP.Slide;
@@ -36,8 +44,9 @@ namespace PPA.Adapter.PowerPoint
 				var msoType = ConvertShapeType(type);
 				return netSlide.Shapes.AddShape(msoType, bounds.Left, bounds.Top, bounds.Width, bounds.Height);
 			}
-			catch
+			catch (Exception ex)
 			{
+				_logger.LogDebug($"PowerPointSlideOps 操作失败: {ex.Message}");
 				return null;
 			}
 		}
@@ -51,8 +60,9 @@ namespace PPA.Adapter.PowerPoint
 			{
 				return netSlide.Shapes.AddTable(rows, columns, bounds.Left, bounds.Top, bounds.Width, bounds.Height);
 			}
-			catch
+			catch (Exception ex)
 			{
+				_logger.LogDebug($"PowerPointSlideOps 操作失败: {ex.Message}");
 				return null;
 			}
 		}
@@ -66,8 +76,9 @@ namespace PPA.Adapter.PowerPoint
 			{
 				return netSlide.Duplicate()[1];
 			}
-			catch
+			catch (Exception ex)
 			{
+				_logger.LogDebug($"PowerPointSlideOps 操作失败: {ex.Message}");
 				return null;
 			}
 		}
@@ -79,7 +90,7 @@ namespace PPA.Adapter.PowerPoint
 			{
 				netSlide?.Delete();
 			}
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"PowerPointSlideOps 操作失败: {ex.Message}"); }
 		}
 
 		public int GetSlideIndex(object slide)
@@ -97,7 +108,7 @@ namespace PPA.Adapter.PowerPoint
 			{
 				netSlide.MoveTo(newIndex);
 			}
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"PowerPointSlideOps 操作失败: {ex.Message}"); }
 		}
 
 		private NetOffice.OfficeApi.Enums.MsoAutoShapeType ConvertShapeType(ShapeType type)

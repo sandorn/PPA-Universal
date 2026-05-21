@@ -108,5 +108,97 @@ namespace PPA.Business.Tests.Geometry
 			Assert.Equal(25f, tops[1]);
 			Assert.Equal(50f, tops[2]);
 		}
+
+		[Fact]
+		public void CalculateSingleShapeReference_returns_correct_edge()
+		{
+			var b = R(10, 20, 30, 40);
+			Assert.Equal(10f, ShapeAlignmentMath.CalculateSingleShapeReference(b, AlignmentType.Left));
+			Assert.Equal(40f, ShapeAlignmentMath.CalculateSingleShapeReference(b, AlignmentType.Right));
+			Assert.Equal(20f, ShapeAlignmentMath.CalculateSingleShapeReference(b, AlignmentType.Top));
+			Assert.Equal(60f, ShapeAlignmentMath.CalculateSingleShapeReference(b, AlignmentType.Bottom));
+			Assert.Equal(25f, ShapeAlignmentMath.CalculateSingleShapeReference(b, AlignmentType.CenterHorizontal));
+			Assert.Equal(40f, ShapeAlignmentMath.CalculateSingleShapeReference(b, AlignmentType.CenterVertical));
+		}
+
+		[Fact]
+		public void ApplyAlignment_Top_sets_top_to_ref()
+		{
+			var b = R(50, 10, 20, 30);
+			var r = ShapeAlignmentMath.ApplyAlignment(b, AlignmentType.Top, 100f);
+			Assert.Equal(50f, r.Left);
+			Assert.Equal(100f, r.Top);
+			Assert.Equal(20f, r.Width);
+			Assert.Equal(30f, r.Height);
+		}
+
+		[Fact]
+		public void ApplyAlignment_Bottom_sets_bottom_to_ref()
+		{
+			var b = R(50, 10, 20, 30);
+			var r = ShapeAlignmentMath.ApplyAlignment(b, AlignmentType.Bottom, 100f);
+			Assert.Equal(70f, r.Top);
+			Assert.Equal(100f, r.Bottom);
+		}
+
+		[Fact]
+		public void ApplyAlignment_CenterHorizontal_centers_at_ref()
+		{
+			var b = R(0, 0, 20, 10);
+			var r = ShapeAlignmentMath.ApplyAlignment(b, AlignmentType.CenterHorizontal, 100f);
+			Assert.Equal(90f, r.Left);
+			Assert.Equal(100f, r.CenterX);
+		}
+
+		[Fact]
+		public void SnapOtherToReference_Top_snaps_bottom_to_ref_top()
+		{
+			var reference = R(0, 0, 10, 10);
+			var other = R(100, 50, 8, 6);
+			var r = ShapeAlignmentMath.SnapOtherToReference(other, reference, SnapDirection.Top);
+			Assert.Equal(0f, r.Bottom);
+			Assert.Equal(-6f, r.Top);
+		}
+
+		[Fact]
+		public void SnapOtherToReference_Left_places_other_to_left_of_ref()
+		{
+			var reference = R(50, 0, 10, 10);
+			var other = R(100, 5, 8, 6);
+			var r = ShapeAlignmentMath.SnapOtherToReference(other, reference, SnapDirection.Left);
+			Assert.Equal(42f, r.Left);
+			Assert.Equal(50f, r.Right);
+		}
+
+		[Fact]
+		public void CalculateSelectionReference_Bottom_is_max_bottom()
+		{
+			var shapes = new List<ShapeRect> { R(0, 5, 1, 10), R(0, 10, 1, 20), R(0, 3, 1, 5) };
+			Assert.Equal(30f, ShapeAlignmentMath.CalculateSelectionReference(shapes, AlignmentType.Bottom));
+		}
+
+		[Fact]
+		public void CalculateSlideReference_CenterVertical_uses_half_slide_height()
+		{
+			Assert.Equal(270f, ShapeAlignmentMath.CalculateSlideReference(AlignmentType.CenterVertical, 960f, 540f, new List<ShapeRect>()));
+		}
+
+		[Fact]
+		public void ComputeHorizontalDistributedLefts_two_rects_equal_gap()
+		{
+			var sorted = new List<ShapeRect> { R(0, 0, 10, 5), R(30, 0, 10, 5) };
+			var lefts = ShapeAlignmentMath.ComputeHorizontalDistributedLefts(sorted);
+			Assert.Equal(0f, lefts[0]);
+			Assert.Equal(30f, lefts[1]);
+		}
+
+		[Fact]
+		public void ComputeHorizontalDistributedLefts_single_rect_unchanged()
+		{
+			var sorted = new List<ShapeRect> { R(5, 0, 10, 5) };
+			var lefts = ShapeAlignmentMath.ComputeHorizontalDistributedLefts(sorted);
+			Assert.Single(lefts);
+			Assert.Equal(5f, lefts[0]);
+		}
 	}
 }

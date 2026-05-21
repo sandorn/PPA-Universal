@@ -1,4 +1,6 @@
+using System;
 using PPA.Core.Abstraction;
+using PPA.Logging;
 using NETOP = NetOffice.PowerPointApi;
 
 namespace PPA.Adapter.PowerPoint
@@ -11,12 +13,14 @@ namespace PPA.Adapter.PowerPoint
 		private readonly NETOP.Cell _cell;
 		private readonly int _row;
 		private readonly int _column;
+		private readonly ILogger _logger;
 
-		public PowerPointCellContext(NETOP.Cell cell, int row, int column)
+		public PowerPointCellContext(NETOP.Cell cell, int row, int column, ILogger logger = null)
 		{
 			_cell = cell;
 			_row = row;
 			_column = column;
+			_logger = logger ?? NullLogger.Instance;
 		}
 
 		public int Row => _row;
@@ -31,8 +35,9 @@ namespace PPA.Adapter.PowerPoint
 				{
 					return _cell?.Shape?.TextFrame?.TextRange?.Text ?? string.Empty;
 				}
-				catch
+				catch (Exception ex)
 				{
+					_logger.LogDebug($"PowerPointCellContext 操作失败: {ex.Message}");
 					return string.Empty;
 				}
 			}
@@ -46,7 +51,7 @@ namespace PPA.Adapter.PowerPoint
 						textRange.Text = value ?? string.Empty;
 					}
 				}
-				catch { }
+				catch (Exception ex) { _logger.LogDebug($"PowerPointCellContext 操作失败: {ex.Message}"); }
 			}
 		}
 
@@ -60,8 +65,9 @@ namespace PPA.Adapter.PowerPoint
 					// 暂时返回 false，后续可根据需要完善
 					return false;
 				}
-				catch
+				catch (Exception ex)
 				{
+					_logger.LogDebug($"PowerPointCellContext 操作失败: {ex.Message}");
 					return false;
 				}
 			}
@@ -78,7 +84,7 @@ namespace PPA.Adapter.PowerPoint
 					? NetOffice.OfficeApi.Enums.MsoTriState.msoTrue
 					: NetOffice.OfficeApi.Enums.MsoTriState.msoFalse;
 			}
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"PowerPointCellContext 操作失败: {ex.Message}"); }
 		}
 
 		public void SetBorder(BorderEdge edge, BorderStyle style)
@@ -101,7 +107,7 @@ namespace PPA.Adapter.PowerPoint
 					SetSingleBorder(borders[borderType], style);
 				}
 			}
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"PowerPointCellContext 操作失败: {ex.Message}"); }
 		}
 
 		private void SetSingleBorder(NETOP.LineFormat border, BorderStyle style)
@@ -197,7 +203,7 @@ namespace PPA.Adapter.PowerPoint
 					font.Color.ObjectThemeColor = (NetOffice.OfficeApi.Enums.MsoThemeColorIndex)style.ThemeColorIndex.Value;
 				}
 			}
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"PowerPointCellContext 操作失败: {ex.Message}"); }
 		}
 
 		public void SetAlignment(TextAlignment alignment)
@@ -218,7 +224,7 @@ namespace PPA.Adapter.PowerPoint
 
 				textRange.ParagraphFormat.Alignment = ppAlign;
 			}
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"PowerPointCellContext 操作失败: {ex.Message}"); }
 		}
 
 		public object NativeCell => _cell;

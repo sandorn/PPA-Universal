@@ -1,5 +1,7 @@
+using System;
 using NetOffice;
 using PPA.Core.Abstraction;
+using PPA.Logging;
 
 namespace PPA.Adapter.WPS
 {
@@ -11,12 +13,14 @@ namespace PPA.Adapter.WPS
 		private readonly dynamic _cell;
 		private readonly int _row;
 		private readonly int _column;
+		private readonly ILogger _logger;
 
-		public WPSCellContext(dynamic cell, int row, int column)
+		public WPSCellContext(dynamic cell, int row, int column, ILogger logger = null)
 		{
 			_cell = cell;
 			_row = row;
 			_column = column;
+			_logger = logger ?? NullLogger.Instance;
 		}
 
 		public int Row => _row;
@@ -31,8 +35,9 @@ namespace PPA.Adapter.WPS
 				{
 					return _cell?.Shape?.TextFrame?.TextRange?.Text ?? string.Empty;
 				}
-				catch
+				catch (Exception ex)
 				{
+					_logger.LogDebug($"WPSCellContext 操作失败: {ex.Message}");
 					return string.Empty;
 				}
 			}
@@ -46,7 +51,7 @@ namespace PPA.Adapter.WPS
 						textRange.Text = value ?? string.Empty;
 					}
 				}
-				catch { }
+				catch (Exception ex) { _logger.LogDebug($"WPSCellContext 操作失败: {ex.Message}"); }
 			}
 		}
 
@@ -70,7 +75,7 @@ namespace PPA.Adapter.WPS
 					SetSingleBorder(borders[borderType], style);
 				}
 			}
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"WPSCellContext 操作失败: {ex.Message}"); }
 		}
 
 		private void SetSingleBorder(dynamic border, BorderStyle style)
@@ -117,7 +122,7 @@ namespace PPA.Adapter.WPS
 						break;
 				}
 			}
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"WPSCellContext 操作失败: {ex.Message}"); }
 		}
 
 		private int ConvertEdgeToType(BorderEdge edge)
@@ -148,11 +153,11 @@ namespace PPA.Adapter.WPS
 				{
 					fill.Visible = WPSHelper.TriState.True;
 					fill.Solid();
-					fill.ForeColor.RGB = 16777215;
+					fill.ForeColor.RGB = WPSHelper.RgbColor.White;
 					fill.Transparency = 0.99f;
 				}
 			}
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"WPSCellContext 操作失败: {ex.Message}"); }
 		}
 
 
@@ -189,7 +194,7 @@ namespace PPA.Adapter.WPS
 					font.Color.ObjectThemeColor = style.ThemeColorIndex.Value;
 				}
 			}
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"WPSCellContext 操作失败: {ex.Message}"); }
 		}
 
 		public void SetAlignment(TextAlignment alignment)
@@ -210,7 +215,7 @@ namespace PPA.Adapter.WPS
 
 				textRange.ParagraphFormat.Alignment = ppAlign;
 			}
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"WPSCellContext 操作失败: {ex.Message}"); }
 		}
 
 		public object NativeCell => _cell;

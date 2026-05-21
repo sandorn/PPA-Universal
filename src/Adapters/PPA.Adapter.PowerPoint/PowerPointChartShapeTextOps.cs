@@ -1,4 +1,6 @@
+using System;
 using PPA.Core.Abstraction;
+using PPA.Logging;
 using NETOP = NetOffice.PowerPointApi;
 using OFFICE = NetOffice.OfficeApi.Enums;
 
@@ -9,6 +11,12 @@ namespace PPA.Adapter.PowerPoint
 	/// </summary>
 	public class PowerPointChartShapeTextOps : IChartShapeTextOperations
 	{
+		private readonly ILogger _logger;
+
+		public PowerPointChartShapeTextOps(ILogger logger = null)
+		{
+			_logger = logger ?? NullLogger.Instance;
+		}
 		public void ApplyChartFonts(object nativeShape, FontStyle primaryFont, FontStyle legendFont)
 		{
 			var netShape = nativeShape as NETOP.Shape;
@@ -39,12 +47,12 @@ namespace PPA.Adapter.PowerPoint
 								if (axis?.TickLabels?.Font != null)
 									ApplyFontToPowerPoint(axis.TickLabels.Font, primaryFont);
 							}
-							catch { /* 单个轴 */ }
+							catch (Exception ex) { _logger.LogDebug($"PowerPointChartShapeTextOps 轴处理失败: {ex.Message}"); }
 						}
 					}
 				}
 			}
-			catch { /* 无坐标轴 */ }
+			catch (Exception ex) { _logger.LogDebug($"PowerPointChartShapeTextOps 坐标轴处理失败: {ex.Message}"); }
 
 			try
 			{
@@ -67,15 +75,15 @@ namespace PPA.Adapter.PowerPoint
 										ApplyFontToPowerPoint(labels.Font, primaryFont);
 								}
 							}
-							catch { /* 单个系列 */ }
+							catch (Exception ex) { _logger.LogDebug($"PowerPointChartShapeTextOps 系列处理失败: {ex.Message}"); }
 						}
 					}
 				}
 			}
-			catch { /* 无数据标签 */ }
+			catch (Exception ex) { _logger.LogDebug($"PowerPointChartShapeTextOps 数据标签处理失败: {ex.Message}"); }
 		}
 
-		private static void ApplyFontToPowerPoint(object font, FontStyle fontStyle)
+		private void ApplyFontToPowerPoint(object font, FontStyle fontStyle)
 		{
 			if (font == null || fontStyle == null) return;
 
@@ -85,30 +93,31 @@ namespace PPA.Adapter.PowerPoint
 
 				if (!string.IsNullOrEmpty(fontStyle.Name))
 				{
-					try { f.Name = fontStyle.Name; } catch { }
+					try { f.Name = fontStyle.Name; } catch (Exception ex) { _logger.LogDebug($"PowerPointChartShapeTextOps 操作失败: {ex.Message}"); }
 				}
 				if (!string.IsNullOrEmpty(fontStyle.NameFarEast))
 				{
-					try { f.NameFarEast = fontStyle.NameFarEast; } catch { }
+					try { f.NameFarEast = fontStyle.NameFarEast; } catch (Exception ex) { _logger.LogDebug($"PowerPointChartShapeTextOps 操作失败: {ex.Message}"); }
 				}
 				if (fontStyle.Size > 0)
 				{
-					try { f.Size = fontStyle.Size; } catch { }
+					try { f.Size = fontStyle.Size; } catch (Exception ex) { _logger.LogDebug($"PowerPointChartShapeTextOps 操作失败: {ex.Message}"); }
 				}
 
 				try
 				{
 					f.Bold = fontStyle.Bold ? OFFICE.MsoTriState.msoTrue : OFFICE.MsoTriState.msoFalse;
 				}
-				catch
+				catch (Exception ex1)
 				{
-					try { f.Bold = fontStyle.Bold; } catch { }
+					_logger.LogDebug($"PowerPointChartShapeTextOps Bold 操作失败(重试普通模式): {ex1.Message}");
+					try { f.Bold = fontStyle.Bold; } catch (Exception ex) { _logger.LogDebug($"PowerPointChartShapeTextOps 操作失败: {ex.Message}"); }
 				}
 
 				if (fontStyle.ColorRgb.HasValue)
 				{
 					try { f.Fill.ForeColor.RGB = fontStyle.ColorRgb.Value; }
-					catch { try { f.Color.RGB = fontStyle.ColorRgb.Value; } catch { } }
+					catch (Exception ex1) { _logger.LogDebug($"PowerPointChartShapeTextOps Fill.ForeColor 失败(重试 Color): {ex1.Message}"); try { f.Color.RGB = fontStyle.ColorRgb.Value; } catch (Exception ex) { _logger.LogDebug($"PowerPointChartShapeTextOps 操作失败: {ex.Message}"); } }
 				}
 				if (fontStyle.ThemeColorIndex.HasValue)
 				{
@@ -117,10 +126,10 @@ namespace PPA.Adapter.PowerPoint
 						f.Fill.ForeColor.ObjectThemeColor =
 							(OFFICE.MsoThemeColorIndex)fontStyle.ThemeColorIndex.Value;
 					}
-					catch { try { f.Color.ObjectThemeColor = fontStyle.ThemeColorIndex.Value; } catch { } }
+					catch (Exception ex1) { _logger.LogDebug($"PowerPointChartShapeTextOps Fill.ForeColor.ObjectThemeColor 失败(重试 Color): {ex1.Message}"); try { f.Color.ObjectThemeColor = fontStyle.ThemeColorIndex.Value; } catch (Exception ex) { _logger.LogDebug($"PowerPointChartShapeTextOps 操作失败: {ex.Message}"); } }
 				}
 			}
-			catch { /* 忽略单项 */ }
+			catch (Exception ex) { _logger.LogDebug($"PowerPointChartShapeTextOps 单项字体设置失败: {ex.Message}"); }
 		}
 	}
 }

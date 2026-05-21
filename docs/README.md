@@ -32,7 +32,7 @@ build\rebuild-register.bat
 
 ## 持续集成
 
-推送到 `main` / `master` 或针对这些分支的 PR 时，会在 Windows 上执行 `dotnet build` 与 `dotnet test`（见 `.github/workflows/ci.yml`）。本地提交前仍建议执行：`dotnet build src/PPA.Layered.sln -c Release` 与 `dotnet test src/PPA.Layered.sln -c Release`。
+推送到 `main` / `master` 或针对这些分支的 PR 时，在 Windows 上执行 `dotnet format --verify-no-changes`、`dotnet build` 与 `dotnet test`（见 `.github/workflows/ci.yml`）。本地提交前仍建议执行：`dotnet build src/PPA.Layered.sln -c Release` 与 `dotnet test src/PPA.Layered.sln -c Release`。
 
 ## 分层约定（简版）
 

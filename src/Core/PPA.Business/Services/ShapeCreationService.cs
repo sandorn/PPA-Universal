@@ -49,14 +49,16 @@ namespace PPA.Business.Services
 				// 获取形状的边界
 				var bounds = shape.Bounds;
 
-				// 创建矩形
+				// 创建矩形并包装为 IShapeContext
 				var rectangle = _shapeOps.CreateRectangle(slide, bounds);
 				if (rectangle != null)
 				{
-					// 创建 IShapeContext 包装
-					// 注意：这里需要根据平台创建对应的 ShapeContext
-					// 暂时返回 null，需要在 Adapter 层实现
-					_logger.LogInformation($"在位置 ({bounds.Left}, {bounds.Top}) 创建矩形");
+					var rectContext = _shapeOps.WrapShape(rectangle);
+					if (rectContext != null)
+					{
+						createdShapes.Add(rectContext);
+						_logger.LogInformation($"在位置 ({bounds.Left}, {bounds.Top}) 创建矩形");
+					}
 				}
 			}
 
@@ -99,7 +101,12 @@ namespace PPA.Business.Services
 				var rectangle = _shapeOps.CreateRectangle(slide, defaultBounds);
 				if (rectangle != null)
 				{
-					_logger.LogInformation($"在幻灯片 {slide.SlideIndex} 上创建矩形");
+					var rectContext = _shapeOps.WrapShape(rectangle);
+					if (rectContext != null)
+					{
+						createdShapes.Add(rectContext);
+						_logger.LogInformation($"在幻灯片 {slide.SlideIndex} 上创建矩形");
+					}
 				}
 			}
 
@@ -109,31 +116,18 @@ namespace PPA.Business.Services
 
 		private ISlideContext GetShapeSlide(IShapeContext shape)
 		{
-			// 通过 ApplicationContext 获取当前活动的幻灯片
-			// 或者通过 shape.NativeShape.Parent 获取
 			try
 			{
-				var context = _context;
-				if (context?.ActiveWindow?.ActiveSlide != null)
-				{
-					return context.ActiveWindow.ActiveSlide;
-				}
+				// 选中的形状位于当前活动幻灯片（PPT/WPS 中无法选中非活动幻灯片的形状）
+				var activeSlide = _context?.ActiveWindow?.ActiveSlide;
+				if (activeSlide != null)
+					return activeSlide;
 
-				// 尝试从原生形状获取父幻灯片
-				if (shape?.NativeShape != null)
-				{
-					dynamic nativeShape = shape.NativeShape;
-					dynamic parent = nativeShape?.Parent;
-					if (parent != null)
-					{
-						// 这里需要根据平台创建对应的 SlideContext
-						// 暂时返回 null
-					}
-				}
+				_logger.LogDebug("ActiveSlide 为 null，无法获取形状所在幻灯片");
 			}
 			catch
 			{
-				// 忽略错误
+				_logger.LogDebug("获取活动幻灯片时出错");
 			}
 
 			return null;

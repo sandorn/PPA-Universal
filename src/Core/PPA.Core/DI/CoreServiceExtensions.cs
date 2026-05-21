@@ -14,7 +14,7 @@ namespace PPA.Core.DI
 		public static IServiceCollection AddPPACore(this IServiceCollection services)
 		{
 			// 注册默认日志服务（可被平台特定实现覆盖）
-			services.AddSingleton<ILogger, ConsoleLogger>();
+			services.AddSingleton<ILogger, NullLogger>();
 
 			return services;
 		}

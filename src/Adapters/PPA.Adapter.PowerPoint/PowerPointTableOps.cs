@@ -1,4 +1,6 @@
+using System;
 using PPA.Core.Abstraction;
+using PPA.Logging;
 using NETOP = NetOffice.PowerPointApi;
 
 namespace PPA.Adapter.PowerPoint
@@ -8,6 +10,12 @@ namespace PPA.Adapter.PowerPoint
 	/// </summary>
 	public class PowerPointTableOps : ITableOperations
 	{
+		private readonly ILogger _logger;
+
+		public PowerPointTableOps(ILogger logger = null)
+		{
+			_logger = logger ?? NullLogger.Instance;
+		}
 		public int GetRowCount(object table)
 		{
 			var netTable = table as NETOP.Table;
@@ -29,8 +37,9 @@ namespace PPA.Adapter.PowerPoint
 			{
 				return netTable.Cell(row, col);
 			}
-			catch
+			catch (Exception ex)
 			{
+				_logger.LogDebug($"PowerPointTableOps 操作失败: {ex.Message}");
 				return null;
 			}
 		}
@@ -48,7 +57,7 @@ namespace PPA.Adapter.PowerPoint
 					textRange.Text = text ?? string.Empty;
 				}
 			}
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"PowerPointTableOps 操作失败: {ex.Message}"); }
 		}
 
 		public string GetCellText(object cell)
@@ -60,8 +69,9 @@ namespace PPA.Adapter.PowerPoint
 			{
 				return netCell.Shape?.TextFrame?.TextRange?.Text ?? string.Empty;
 			}
-			catch
+			catch (Exception ex)
 			{
+				_logger.LogDebug($"PowerPointTableOps 操作失败: {ex.Message}");
 				return string.Empty;
 			}
 		}
@@ -80,7 +90,7 @@ namespace PPA.Adapter.PowerPoint
 				fill.Solid();
 				fill.ForeColor.RGB = colorRgb;
 			}
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"PowerPointTableOps 操作失败: {ex.Message}"); }
 		}
 
 		public int GetCellBackground(object cell)
@@ -92,8 +102,9 @@ namespace PPA.Adapter.PowerPoint
 			{
 				return netCell.Shape?.Fill?.ForeColor?.RGB ?? 0;
 			}
-			catch
+			catch (Exception ex)
 			{
+				_logger.LogDebug($"PowerPointTableOps 操作失败: {ex.Message}");
 				return 0;
 			}
 		}
@@ -121,7 +132,7 @@ namespace PPA.Adapter.PowerPoint
 					SetSingleBorder(borders[borderType], style);
 				}
 			}
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"PowerPointTableOps 操作失败: {ex.Message}"); }
 		}
 
 		private void SetSingleBorder(NETOP.LineFormat border, BorderStyle style)
@@ -160,8 +171,9 @@ namespace PPA.Adapter.PowerPoint
 			{
 				return netTable.Rows[row].Height;
 			}
-			catch
+			catch (Exception ex)
 			{
+				_logger.LogDebug($"PowerPointTableOps 操作失败: {ex.Message}");
 				return 0;
 			}
 		}
@@ -175,7 +187,7 @@ namespace PPA.Adapter.PowerPoint
 			{
 				netTable.Rows[row].Height = height;
 			}
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"PowerPointTableOps 操作失败: {ex.Message}"); }
 		}
 
 		public float GetColumnWidth(object table, int column)
@@ -187,8 +199,9 @@ namespace PPA.Adapter.PowerPoint
 			{
 				return netTable.Columns[column].Width;
 			}
-			catch
+			catch (Exception ex)
 			{
+				_logger.LogDebug($"PowerPointTableOps 操作失败: {ex.Message}");
 				return 0;
 			}
 		}
@@ -202,7 +215,7 @@ namespace PPA.Adapter.PowerPoint
 			{
 				netTable.Columns[column].Width = width;
 			}
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"PowerPointTableOps 操作失败: {ex.Message}"); }
 		}
 
 		public void MergeCells(object table, int startRow, int startCol, int endRow, int endCol)
@@ -214,7 +227,7 @@ namespace PPA.Adapter.PowerPoint
 			{
 				netTable.Cell(startRow, startCol).Merge(netTable.Cell(endRow, endCol));
 			}
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"PowerPointTableOps 操作失败: {ex.Message}"); }
 		}
 
 		public void SplitCell(object cell, int rows, int cols)
@@ -226,7 +239,7 @@ namespace PPA.Adapter.PowerPoint
 			{
 				netCell.Split(rows, cols);
 			}
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"PowerPointTableOps 操作失败: {ex.Message}"); }
 		}
 	}
 }

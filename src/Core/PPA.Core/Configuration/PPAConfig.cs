@@ -169,28 +169,6 @@ namespace PPA.Core.Configuration
 			{
 				var table = new TableConfig();
 
-				string GetAttr(XElement e, string name) => (string)e.Attribute(name);
-
-				float ParseFloat(string v, float fallback)
-				{
-					if (string.IsNullOrWhiteSpace(v)) return fallback;
-					return float.TryParse(v, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var f)
-						? f
-						: fallback;
-				}
-
-				int ParseInt(string v, int fallback)
-				{
-					if (string.IsNullOrWhiteSpace(v)) return fallback;
-					return int.TryParse(v, out var i) ? i : fallback;
-				}
-
-				bool ParseBool(string v, bool fallback)
-				{
-					if (string.IsNullOrWhiteSpace(v)) return fallback;
-					return bool.TryParse(v, out var b) ? b : fallback;
-				}
-
 				table.StyleId = GetAttr(tableElement, "StyleId");
 				table.DataRowBorderWidth = ParseFloat(GetAttr(tableElement, "DataRowBorderWidth"), table.DataRowBorderWidth);
 				table.HeaderRowBorderWidth = ParseFloat(GetAttr(tableElement, "HeaderRowBorderWidth"), table.HeaderRowBorderWidth);
@@ -463,20 +441,6 @@ namespace PPA.Core.Configuration
 
 			var gc = new GlassCardConfig();
 
-			float ParseFloat(string v, float fallback)
-			{
-				if (string.IsNullOrWhiteSpace(v)) return fallback;
-				return float.TryParse(v, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var f)
-					? f
-					: fallback;
-			}
-
-			int ParseInt(string v, int fallback)
-			{
-				if (string.IsNullOrWhiteSpace(v)) return fallback;
-				return int.TryParse(v, out var i) ? i : fallback;
-			}
-
 			// 读取 GlassCard 属性
 			gc.BorderColorIndex = ParseInt((string)glassCardElement.Attribute("BorderColorIndex"), gc.BorderColorIndex);
 			gc.BorderWidth = ParseFloat((string)glassCardElement.Attribute("BorderWidth"), gc.BorderWidth);
@@ -548,20 +512,6 @@ namespace PPA.Core.Configuration
 		{
 			if (fontElement == null) return null;
 
-			float ParseFloat(string v, float fallback)
-			{
-				if (string.IsNullOrWhiteSpace(v)) return fallback;
-				return float.TryParse(v, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var f)
-					? f
-					: fallback;
-			}
-
-			bool ParseBool(string v, bool fallback)
-			{
-				if (string.IsNullOrWhiteSpace(v)) return fallback;
-				return bool.TryParse(v, out var b) ? b : fallback;
-			}
-
 			int? ParseNullableInt(string v)
 			{
 				if (string.IsNullOrWhiteSpace(v)) return null;
@@ -591,6 +541,28 @@ namespace PPA.Core.Configuration
 			}
 
 			return font;
+		}
+
+		private static string GetAttr(XElement e, string name) => (string)e.Attribute(name);
+
+		private static float ParseFloat(string v, float fallback)
+		{
+			if (string.IsNullOrWhiteSpace(v)) return fallback;
+			return float.TryParse(v, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var f)
+				? f
+				: fallback;
+		}
+
+		private static int ParseInt(string v, int fallback)
+		{
+			if (string.IsNullOrWhiteSpace(v)) return fallback;
+			return int.TryParse(v, out var i) ? i : fallback;
+		}
+
+		private static bool ParseBool(string v, bool fallback)
+		{
+			if (string.IsNullOrWhiteSpace(v)) return fallback;
+			return bool.TryParse(v, out var b) ? b : fallback;
 		}
 
 		/// <summary>

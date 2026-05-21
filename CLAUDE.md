@@ -6,6 +6,7 @@
 
 ```
 src/
+├── Directory.Build.props         # 公共构建属性（TFM、LangVersion 等）
 ├── PPA.Layered.sln              # 唯一解决方案文件
 ├── Core/
 │   ├── PPA.Core/                 # 抽象接口、配置、日志、DI 基础
@@ -35,7 +36,7 @@ dotnet format src/PPA.Layered.sln    # 代码格式（.editorconfig：C# 用 Tab
 
 - **PPA.Business 禁止引用 NetOffice**。文本框/图表 COM 细节通过 `ITextShapeTextOperations`、`IChartShapeTextOperations` 在 Adapter 层实现。
 - 新功能开发流程：`Business/Abstractions` 定义接口 → `Business/Services` 实现 → `BusinessServiceExtensions` 注册 DI → Adapter 层平台实现 → ComAddIn 接线 Ribbon。
-- COM 对象注意释放；WPS/PPT 差异留在 Adapter。
+- COM 对象注意释放；WPS 动态 COM 使用 `WPSHelper.ComCleanup` 跟踪释放。
 
 ## PPAConfig.xml
 

@@ -890,6 +890,22 @@ namespace PPA.Universal.ComAddIn
 			}
 		}
 
+		/// <summary>
+		/// 安全执行操作并统一处理异常（记录日志 + 用户提示）。
+		/// </summary>
+		private void SafeExecute(string operationName, Action action)
+		{
+			try
+			{
+				action();
+			}
+			catch (Exception ex)
+			{
+				UniversalIntegration.Logger?.LogError($"{operationName}失败: {ex.Message}", ex);
+				ShowError($"{operationName}失败: {ex.Message}");
+			}
+		}
+
 		private void ShowMessage(string message) => ComDialogChrome.NotifyInfo(message);
 
 		private void ShowWarning(string message) => ComDialogChrome.NotifyWarning(message);

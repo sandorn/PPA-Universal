@@ -1,4 +1,6 @@
+using System;
 using PPA.Core.Abstraction;
+using PPA.Logging;
 
 namespace PPA.Adapter.WPS
 {
@@ -7,6 +9,12 @@ namespace PPA.Adapter.WPS
 	/// </summary>
 	public class WPSChartShapeTextOps : IChartShapeTextOperations
 	{
+		private readonly ILogger _logger;
+
+		public WPSChartShapeTextOps(ILogger logger = null)
+		{
+			_logger = logger ?? NullLogger.Instance;
+		}
 		public void ApplyChartFonts(object nativeShape, FontStyle primaryFont, FontStyle legendFont)
 		{
 			dynamic native = nativeShape;
@@ -31,7 +39,7 @@ namespace PPA.Adapter.WPS
 					}
 				}
 			}
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"WPSChartShapeTextOps 操作失败: {ex.Message}"); }
 
 			try
 			{
@@ -48,10 +56,10 @@ namespace PPA.Adapter.WPS
 					}
 				}
 			}
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"WPSChartShapeTextOps 操作失败: {ex.Message}"); }
 		}
 
-		private static void ApplyFontToWps(dynamic font, FontStyle fontStyle)
+		private void ApplyFontToWps(dynamic font, FontStyle fontStyle)
 		{
 			if (font == null || fontStyle == null) return;
 
@@ -69,7 +77,7 @@ namespace PPA.Adapter.WPS
 				if (fontStyle.ThemeColorIndex.HasValue && font.Fill?.ForeColor != null)
 					font.Fill.ForeColor.ObjectThemeColor = fontStyle.ThemeColorIndex.Value;
 			}
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"WPSChartShapeTextOps 操作失败: {ex.Message}"); }
 		}
 	}
 }

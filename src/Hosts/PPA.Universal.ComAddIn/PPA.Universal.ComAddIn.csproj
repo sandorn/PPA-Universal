@@ -1,14 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net48</TargetFramework>
     <AssemblyName>PPA.Universal.ComAddIn</AssemblyName>
     <RootNamespace>PPA.Universal.ComAddIn</RootNamespace>
-    <LangVersion>latest</LangVersion>
-    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <ComVisible>true</ComVisible>
     <RegisterForComInterop>false</RegisterForComInterop>
-    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
     <Description>COM Add-in host for PPA.Universal</Description>
     <OutputType>Library</OutputType>
     <UseWindowsForms>true</UseWindowsForms>

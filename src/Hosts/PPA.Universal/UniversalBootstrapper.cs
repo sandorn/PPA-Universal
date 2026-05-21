@@ -116,7 +116,7 @@ namespace PPA.Universal
 		{
 			var services = new ServiceCollection();
 
-			// 注册核心服务（会注册默认的 ConsoleLogger）
+			// 注册核心服务
 			services.AddPPACore();
 
 			// 计算日志和配置路径
@@ -146,7 +146,7 @@ namespace PPA.Universal
 				var rollingSizeMb = (logging?.RollingFileSizeMB ?? 0) > 0 ? logging.RollingFileSizeMB : 50;
 				var maxFileSizeBytes = (long)rollingSizeMb * 1024 * 1024;
 
-				// 注册文件日志服务（覆盖默认的 ConsoleLogger）
+				// 注册文件日志服务（覆盖默认的 NullLogger）
 				services.AddPPALogger(new FileLogger(logFilePath, minLevel, maxLogFiles, maxLogAgeDays, maxFileSizeBytes));
 			}
 

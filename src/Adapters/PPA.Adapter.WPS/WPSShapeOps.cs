@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using PPA.Core.Abstraction;
+using PPA.Logging;
 
 namespace PPA.Adapter.WPS
 {
@@ -9,6 +11,12 @@ namespace PPA.Adapter.WPS
 	/// </summary>
 	public class WPSShapeOps : IShapeOperations
 	{
+		private readonly ILogger _logger;
+
+		public WPSShapeOps(ILogger logger = null)
+		{
+			_logger = logger ?? NullLogger.Instance;
+		}
 		public ShapeRect GetBounds(object shape)
 		{
 			dynamic dynShape = shape;
@@ -23,8 +31,9 @@ namespace PPA.Adapter.WPS
 					(float)(dynShape.Height ?? 0)
 				);
 			}
-			catch
+			catch (Exception ex)
 			{
+				_logger.LogDebug($"WPSShapeOps 操作失败: {ex.Message}");
 				return new ShapeRect();
 			}
 		}
@@ -41,7 +50,7 @@ namespace PPA.Adapter.WPS
 				dynShape.Width = bounds.Width;
 				dynShape.Height = bounds.Height;
 			}
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"WPSShapeOps 操作失败: {ex.Message}"); }
 		}
 
 		public float GetRotation(object shape)
@@ -55,7 +64,7 @@ namespace PPA.Adapter.WPS
 		{
 			dynamic dynShape = shape;
 			try { if (dynShape != null) dynShape.Rotation = angle; }
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"WPSShapeOps 操作失败: {ex.Message}"); }
 		}
 
 		public bool IsTable(object shape)
@@ -68,8 +77,9 @@ namespace PPA.Adapter.WPS
 				int hasTable = dynShape.HasTable ?? 0;
 				return hasTable == WPSHelper.TriState.True;
 			}
-			catch
+			catch (Exception ex)
 			{
+				_logger.LogDebug($"WPSShapeOps 操作失败: {ex.Message}");
 				return false;
 			}
 		}
@@ -84,8 +94,9 @@ namespace PPA.Adapter.WPS
 				int hasChart = dynShape.HasChart ?? 0;
 				return hasChart == WPSHelper.TriState.True;
 			}
-			catch
+			catch (Exception ex)
 			{
+				_logger.LogDebug($"WPSShapeOps 操作失败: {ex.Message}");
 				return false;
 			}
 		}
@@ -98,10 +109,11 @@ namespace PPA.Adapter.WPS
 			try
 			{
 				int type = dynShape.Type ?? 0;
-				return type == 17; // msoTextBox
+				return type == WPSHelper.ShapeTypeId.TextBox; // msoTextBox
 			}
-			catch
+			catch (Exception ex)
 			{
+				_logger.LogDebug($"WPSShapeOps 操作失败: {ex.Message}");
 				return false;
 			}
 		}
@@ -114,10 +126,11 @@ namespace PPA.Adapter.WPS
 			try
 			{
 				int type = dynShape.Type ?? 0;
-				return type == 6; // msoGroup
+				return type == WPSHelper.ShapeTypeId.Group; // msoGroup
 			}
-			catch
+			catch (Exception ex)
 			{
+				_logger.LogDebug($"WPSShapeOps 操作失败: {ex.Message}");
 				return false;
 			}
 		}
@@ -135,8 +148,9 @@ namespace PPA.Adapter.WPS
 				int count = slide?.Shapes.Count ?? 0;
 				return count > 0 ? slide.Shapes[count] : null;
 			}
-			catch
+			catch (Exception ex)
 			{
+				_logger.LogDebug($"WPSShapeOps 操作失败: {ex.Message}");
 				return null;
 			}
 		}
@@ -145,7 +159,7 @@ namespace PPA.Adapter.WPS
 		{
 			dynamic dynShape = shape;
 			try { dynShape?.Delete(); }
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"WPSShapeOps 操作失败: {ex.Message}"); }
 		}
 
 		public bool GetVisible(object shape)
@@ -158,8 +172,9 @@ namespace PPA.Adapter.WPS
 				int visible = dynShape.Visible ?? WPSHelper.TriState.True;
 				return visible == WPSHelper.TriState.True;
 			}
-			catch
+			catch (Exception ex)
 			{
+				_logger.LogDebug($"WPSShapeOps 操作失败: {ex.Message}");
 				return true;
 			}
 		}
@@ -173,7 +188,7 @@ namespace PPA.Adapter.WPS
 			{
 				dynShape.Visible = visible ? WPSHelper.TriState.True : WPSHelper.TriState.False;
 			}
-			catch { }
+			catch (Exception ex) { _logger.LogDebug($"WPSShapeOps 操作失败: {ex.Message}"); }
 		}
 
 		public object CreateRectangle(ISlideContext slide, ShapeRect bounds)
@@ -198,8 +213,9 @@ namespace PPA.Adapter.WPS
 
 				return shape;
 			}
-			catch
+			catch (Exception ex)
 			{
+				_logger.LogDebug($"WPSShapeOps 操作失败: {ex.Message}");
 				return null;
 			}
 		}
@@ -224,8 +240,9 @@ namespace PPA.Adapter.WPS
 					list.Add(g.GroupItems[i]);
 				return list;
 			}
-			catch
+			catch (Exception ex)
 			{
+				_logger.LogDebug($"WPSShapeOps 操作失败: {ex.Message}");
 				return Enumerable.Empty<object>();
 			}
 		}
