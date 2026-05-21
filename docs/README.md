@@ -4,7 +4,7 @@
 
 ## 必读
 
-1. [../.cursor/rules/AGENTS.md](../.cursor/rules/AGENTS.md)（项目约束）
+1. [../CLAUDE.md](../CLAUDE.md)（项目约束）
 2. [仓库目录说明.md](仓库目录说明.md)（架构、技术栈、目录职责）
 3. [../CONTRIBUTING.md](../CONTRIBUTING.md)（提交流程与 PR 规范）
 

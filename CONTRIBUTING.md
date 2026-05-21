@@ -1,6 +1,6 @@
 # 贡献指南
 
-感谢参与 **PPA-Universal**。提交前请阅读 **[docs/README.md](docs/README.md)** 与仓库 **`.cursor/rules/AGENTS.md`**（分层、异常、COM 与日志约定）。
+感谢参与 **PPA-Universal**。提交前请阅读 **[CLAUDE.md](CLAUDE.md)**（分层、异常、COM 与日志约定）与 **[docs/README.md](docs/README.md)**。
 
 ## 流程
 
@@ -11,7 +11,7 @@
 ## 代码约定（摘要）
 
 - 业务逻辑放在 **PPA.Business**，通过接口 + DI；平台相关只在 **Adapter**。
-- 关键路径用项目统一的异常/日志模式（见 `AGENTS.md`）；避免无捕获的 COM 泄漏。
+- 关键路径用项目统一的异常/日志模式（见 `CLAUDE.md`）；避免无捕获的 COM 泄漏。
 - **代码格式**：以仓库根 `.editorconfig` 为准（例如 C# 使用 Tab）；主干已与 `dotnet format src/PPA.Layered.sln` 全库对齐。提交前建议对本分支执行一次相同命令，减少仅因缩进/换行产生的 diff。
 - 尽量保持 PR 单一职责，避免无关重命名与「顺手」大范围逻辑改动。
 
