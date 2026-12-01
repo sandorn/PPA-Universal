@@ -6,9 +6,12 @@ using PPA.Logging;
 namespace PPA.Adapter.WPS
 {
 	/// <summary>
-	/// WPS 应用程序上下文实现
+	/// WPS 应用程序上下文实现。
+	/// _app 为宿主 OnConnection 传入的原生 Application RCW（非本类创建），
+	/// 属宿主所有，本类不得 Release；文档对象一律「活取」不缓存。
+	/// 实现 IDisposable 仅为与容器释放流程对齐，当前无自有资源需要清理。
 	/// </summary>
-	public class WPSContext : IApplicationContext
+	public class WPSContext : IApplicationContext, IDisposable
 	{
 		private readonly dynamic _app;
 		private readonly float _slideWidthFallback;
@@ -127,6 +130,13 @@ namespace PPA.Adapter.WPS
 				try { return _app?.Version; }
 				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "WPSContext.Version"); return "Unknown"; }
 			}
+		}
+
+		public void Dispose()
+		{
+			// _app 为宿主原生的 Application RCW，非本类创建，不能 Release/Dispose，
+			// 否则会破坏宿主自身的引用计数。文档对象亦是活取无缓存，
+			// 因此当前无自有非托管资源需要在此显式释放（保留 readonly 语义）。
 		}
 	}
 }
