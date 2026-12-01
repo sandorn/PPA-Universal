@@ -588,7 +588,7 @@ namespace PPA.Core.Configuration
 			if (string.Equals(v, "Arial", StringComparison.OrdinalIgnoreCase) ||
 				string.Equals(v, "+正文", StringComparison.OrdinalIgnoreCase))
 			{
-				return "+mn-lt";
+				return StyleConstants.ThemeFontLatin;
 			}
 
 			return v;
@@ -602,7 +602,7 @@ namespace PPA.Core.Configuration
 			if (string.Equals(v, "微软雅黑", StringComparison.OrdinalIgnoreCase) ||
 				string.Equals(v, "+中文正文", StringComparison.OrdinalIgnoreCase))
 			{
-				return "+mn-ea";
+				return StyleConstants.ThemeFontFarEast;
 			}
 
 			return v;

@@ -5,24 +5,29 @@ namespace PPA.Core.Configuration
 {
 	internal static class ThemeColorIndexHelper
 	{
+		/// <summary>
+		/// 名称→索引映射，数值必须与 MsoThemeColorIndex 枚举一致——
+		/// PowerPoint 适配器将配置值直接强转该枚举，WPS 适配器同样按此语义传参。
+		/// （历史版本整体偏移 1：Dark1=0，导致按名称写配置时所有主题色错位一档，已修正。）
+		/// </summary>
 		private static readonly Dictionary<string, int> ThemeColorIndexMap = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
 		{
-			["Dark1"] = 0,
-			["Light1"] = 1,
-			["Dark2"] = 2,
-			["Light2"] = 3,
-			["Accent1"] = 4,
-			["Accent2"] = 5,
-			["Accent3"] = 6,
-			["Accent4"] = 7,
-			["Accent5"] = 8,
-			["Accent6"] = 9,
-			["Hyperlink"] = 10,
-			["FollowedHyperlink"] = 11,
-			["Text1"] = 12,
-			["Background1"] = 13,
-			["Text2"] = 14,
-			["Background2"] = 15
+			["Dark1"] = 1,
+			["Light1"] = 2,
+			["Dark2"] = 3,
+			["Light2"] = 4,
+			["Accent1"] = 5,
+			["Accent2"] = 6,
+			["Accent3"] = 7,
+			["Accent4"] = 8,
+			["Accent5"] = 9,
+			["Accent6"] = 10,
+			["Hyperlink"] = 11,
+			["FollowedHyperlink"] = 12,
+			["Text1"] = 13,
+			["Background1"] = 14,
+			["Text2"] = 15,
+			["Background2"] = 16
 		};
 
 		public static int? TryParse(string value)

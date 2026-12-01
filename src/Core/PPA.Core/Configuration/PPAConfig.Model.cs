@@ -84,7 +84,7 @@ namespace PPA.Core.Configuration
 		public int DecimalPlaces { get; set; } = 0;
 
 		[XmlAttribute]
-		public int NegativeTextColor { get; set; } = 255;
+		public int NegativeTextColor { get; set; } = StyleConstants.DefaultNegativeTextColor;
 
 		[XmlElement("DataRowFont")]
 		public FontConfig DataRowFont { get; set; }
@@ -129,7 +129,7 @@ namespace PPA.Core.Configuration
 	public class GlassCardConfig
 	{
 		[XmlAttribute]
-		public int BorderColorIndex { get; set; } = 13;
+		public int BorderColorIndex { get; set; } = StyleConstants.DefaultThemeColorIndex;
 
 		[XmlAttribute]
 		public float BorderWidth { get; set; } = 1.5f;
@@ -286,9 +286,9 @@ namespace PPA.Core.Configuration
 		/// </summary>
 		public FontStyle ToFontStyle()
 		{
-			const float fallbackSize = 15f;
-			const string fallbackLatin = "+mn-lt";
-			const string fallbackEastAsia = "+mn-ea";
+			const float fallbackSize = StyleConstants.DefaultTableFontSize;
+			const string fallbackLatin = StyleConstants.ThemeFontLatin;
+			const string fallbackEastAsia = StyleConstants.ThemeFontFarEast;
 			return new FontStyle
 			{
 				Name = string.IsNullOrWhiteSpace(Name) ? fallbackLatin : Name,

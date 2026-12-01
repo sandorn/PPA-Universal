@@ -6,9 +6,13 @@ using System;
 
 namespace PPA.Business.Services
 {
-	/// <summary>  
-	/// 表格格式化服务实现  
-	/// </summary>  
+	/// <summary>
+	/// 表格格式化服务实现。
+	/// 性能约定：行数/列数在方法入口一次性读取并缓存为局部变量，
+	/// 循环界不得直接访问 COM 属性（每次访问跨进程往返一次）。
+	/// 语义约定：TableFormatOptions 的 ApplyBorders / ApplyFont / AutoNumberFormat /
+	/// DecimalPlaces / NegativeTextColor / FinalRowBottomBorder 均真实生效。
+	/// </summary>
 	public class TableFormatService : ITableFormatService
 	{
 		private readonly ILogger _logger;
@@ -31,17 +35,21 @@ namespace PPA.Business.Services
 			}
 
 			options ??= new TableFormatOptions();
-			_logger.LogInformation($"开始格式化表格，行数: {table.RowCount}, 列数: {table.ColumnCount}");
+			// 行列数入口缓存：整轮格式化只跨 COM 各读一次
+			int rowCount = table.RowCount;
+			int columnCount = table.ColumnCount;
+
+			_logger.LogInformation($"开始格式化表格，行数: {rowCount}, 列数: {columnCount}");
 
 			try
 			{
-				// 应用表格样式（PowerPoint 上可使用 No Style，WPS 暂不生效）  
+				// 应用表格样式（PowerPoint 上可使用 No Style，WPS 暂不生效）
 				if (options.ApplyTableStyle && !string.IsNullOrEmpty(options.TableStyleId))
 				{
 					table.ApplyStyle(options.TableStyleId);
 				}
 
-				// 设置表格选项  
+				// 设置表格选项
 				if (options.Settings != null)
 				{
 					table.SetTableOptions(
@@ -54,34 +62,40 @@ namespace PPA.Business.Services
 					);
 				}
 
-				// 格式化表头  
-				if (options.FormatHeader && options.HeaderStyle != null && table.RowCount > 0)
+				// 格式化表头（行号与列号为 1 基）
+				if (options.FormatHeader && options.HeaderStyle != null && rowCount > 0)
 				{
-					SetRowStyle(table, 1, options.HeaderStyle);
+					ApplyRowStyle(table, 1, columnCount, options.HeaderStyle, options, isDataRow: false);
 				}
 
-				// 格式化数据行  
+				// 格式化数据行（含隔行交替样式）
 				if (options.FormatDataRows && options.DataRowStyle != null)
 				{
-					for (int row = 2; row <= table.RowCount; row++)
+					for (int row = 2; row <= rowCount; row++)
 					{
 						var style = (options.AlternateRowStyle != null && row % 2 == 0)
 							? options.AlternateRowStyle
 							: options.DataRowStyle;
-						SetRowStyle(table, row, style);
+						ApplyRowStyle(table, row, columnCount, style, options, isDataRow: true);
 					}
 				}
 
-				// 再次强化表头下边框，避免部分平台被数据行顶部边框覆盖  
-				if (options.FormatHeader && options.HeaderStyle != null && table.RowCount > 0)
+				// 再次强化表头下边框，避免部分平台被数据行顶部边框覆盖（仅在启用边框时）
+				if (options.ApplyBorders && options.FormatHeader && options.HeaderStyle != null && rowCount > 0)
 				{
-					SetHeaderBottomBorder(table, options.HeaderStyle);
+					SetHeaderBottomBorder(table, columnCount, options.HeaderStyle);
 				}
 
-				// 末行下边框（使用表头边框样式）
-				if (options.FormatHeader && options.HeaderStyle != null && table.RowCount > 1)
+				// 末行下边框：FinalRowBottomBorder 优先，缺省回退表头边框样式
+				if (options.ApplyBorders && options.FormatHeader && rowCount > 1)
 				{
-					SetLastRowBottomBorder(table, options.HeaderStyle);
+					var finalBorder = options.FinalRowBottomBorder
+						?? options.HeaderStyle?.BottomBorder
+						?? options.HeaderStyle?.TopBorder;
+					if (finalBorder.HasValue)
+					{
+						SetRowBottomBorder(table, rowCount, columnCount, finalBorder.Value);
+					}
 				}
 
 				_logger.LogInformation("表格格式化完成");
@@ -104,6 +118,8 @@ namespace PPA.Business.Services
 			var options = CreateThreeLineOptions();
 			var hasTableConfig = _config?.Table != null;
 			_logger.LogInformation($"开始应用三线表格式（来自配置），是否存在 Table 配置: {hasTableConfig}");
+			_logger.LogDebug($"三线表生效配置: 边框={options.ApplyBorders}, 字体={options.ApplyFont}, " +
+				$"数字格式化={options.AutoNumberFormat}(保留{options.DecimalPlaces}位, 负色RGB={options.NegativeTextColor})");
 
 			// WPS 中不再套用任何表格样式，仅依靠 ClearMenu + 三线表逻辑；
 			// PowerPoint 中仍然可以通过 StyleId 套用一个“无样式、无网格”的基础样式。
@@ -121,35 +137,98 @@ namespace PPA.Business.Services
 			if (table == null || style == null || rowIndex < 1 || rowIndex > table.RowCount)
 				return;
 
-			for (int col = 1; col <= table.ColumnCount; col++)
+			// 独立调用入口：保持原「全量应用」语义（边框/字体/对齐/背景一律生效，不做数字格式化）
+			var allOn = new TableFormatOptions { ApplyBorders = true, ApplyFont = true, AutoNumberFormat = false };
+			ApplyRowStyle(table, rowIndex, table.ColumnCount, style, allOn, isDataRow: false);
+		}
+
+		/// <summary>
+		/// 应用一行单元格样式；列数由调用方缓存传入，避免每行跨 COM 读取。
+		/// ApplyBorders / ApplyFont / AutoNumberFormat 按 options 兑现。
+		/// </summary>
+		private void ApplyRowStyle(ITableContext table, int rowIndex, int columnCount, RowStyle style, TableFormatOptions options, bool isDataRow)
+		{
+			if (table == null || style == null || rowIndex < 1) return;
+
+			var fontStyle = style.ToFontStyle();
+			bool hasFont = !string.IsNullOrEmpty(fontStyle.Name) || fontStyle.Size > 0;
+			bool applyBorders = options.ApplyBorders;
+			bool applyFont = options.ApplyFont;
+			bool numberFormat = isDataRow && options.AutoNumberFormat;
+
+			for (int col = 1; col <= columnCount; col++)
 			{
 				var cell = table.GetCell(rowIndex, col);
 				if (cell == null) continue;
 
-				// 1. 清空现有边框  
-				cell.SetBorder(BorderEdge.All, BorderStyle.None);
+				// 1. 清空现有边框
+				if (applyBorders)
+					cell.SetBorder(BorderEdge.All, BorderStyle.None);
 
-				// 2. 清理背景色：统一隐藏背景，不再根据行样式配置颜色  
+				// 2. 清理背景色：统一隐藏背景，不再根据行样式配置颜色
 				cell.SetBackgroundVisible(false);
 
-				// 3. 设置字体  
-				var fontStyle = style.ToFontStyle();
-				if (!string.IsNullOrEmpty(fontStyle.Name) || fontStyle.Size > 0)
+				// 3. 设置字体
+				if (applyFont && hasFont)
 				{
 					cell.SetFont(fontStyle);
 				}
 
-				// 4. 设置对齐  
+				// 4. 设置对齐
 				if (style.Alignment.HasValue)
 				{
 					cell.SetAlignment(style.Alignment.Value);
 				}
 
-				// 5. 设置边框  
-				if (style.TopBorder.HasValue) cell.SetBorder(BorderEdge.Top, style.TopBorder.Value);
-				if (style.BottomBorder.HasValue) cell.SetBorder(BorderEdge.Bottom, style.BottomBorder.Value);
-				if (style.LeftBorder.HasValue) cell.SetBorder(BorderEdge.Left, style.LeftBorder.Value);
-				if (style.RightBorder.HasValue) cell.SetBorder(BorderEdge.Right, style.RightBorder.Value);
+				// 5. 设置边框
+				if (applyBorders)
+				{
+					if (style.TopBorder.HasValue) cell.SetBorder(BorderEdge.Top, style.TopBorder.Value);
+					if (style.BottomBorder.HasValue) cell.SetBorder(BorderEdge.Bottom, style.BottomBorder.Value);
+					if (style.LeftBorder.HasValue) cell.SetBorder(BorderEdge.Left, style.LeftBorder.Value);
+					if (style.RightBorder.HasValue) cell.SetBorder(BorderEdge.Right, style.RightBorder.Value);
+				}
+
+				// 6. 数字格式化（仅数据行且开启时；负数改色在 ApplyNumberFormat 内
+				//    再受 ApplyFont 门控）
+				if (numberFormat)
+				{
+					ApplyNumberFormat(cell, fontStyle, options);
+				}
+			}
+		}
+
+		/// <summary>
+		/// 单元格数字格式化：仅当整段文本是纯数字且格式化结果有变化时改写；
+		/// 负数按配置的 NegativeTextColor（RGB）覆盖行字体颜色。单格失败跳过，不中断整表。
+		/// </summary>
+		private void ApplyNumberFormat(ICellContext cell, FontStyle rowFont, TableFormatOptions options)
+		{
+			try
+			{
+				var text = cell.Text;
+				if (!TableNumberFormatter.TryFormat(text, options.DecimalPlaces, out var formatted, out var value))
+					return;
+
+				cell.Text = formatted;
+
+				if (value < 0 && options.ApplyFont && options.NegativeTextColor >= 0)
+				{
+					cell.SetFont(new FontStyle
+					{
+						Name = rowFont.Name,
+						NameFarEast = rowFont.NameFarEast,
+						Size = rowFont.Size,
+						Bold = rowFont.Bold,
+						Italic = rowFont.Italic,
+						ColorRgb = options.NegativeTextColor,
+						ThemeColorIndex = null
+					});
+				}
+			}
+			catch (Exception ex)
+			{
+				_logger.LogDebug($"单元格数字格式化跳过: {ex.Message}");
 			}
 		}
 
@@ -173,53 +252,53 @@ namespace PPA.Business.Services
 			}
 			catch
 			{
+				// 类型探测失败按非 WPS 处理，保持原有降级语义
 				return false;
 			}
 		}
 
-		private void SetHeaderBottomBorder(ITableContext table, RowStyle headerStyle)
+		private void SetHeaderBottomBorder(ITableContext table, int columnCount, RowStyle headerStyle)
 		{
-			if (table == null || table.RowCount == 0) return;
+			if (table == null || headerStyle == null) return;
 			var borderStyle = headerStyle.BottomBorder ?? headerStyle.TopBorder;
 			if (!borderStyle.HasValue) return;
 
-			for (int col = 1; col <= table.ColumnCount; col++)
+			for (int col = 1; col <= columnCount; col++)
 			{
 				var cell = table.GetCell(1, col);
 				cell?.SetBorder(BorderEdge.Bottom, borderStyle.Value);
 			}
 		}
 
-		private void SetLastRowBottomBorder(ITableContext table, RowStyle headerStyle)
+		private void SetRowBottomBorder(ITableContext table, int rowIndex, int columnCount, BorderStyle borderStyle)
 		{
-			if (table == null || table.RowCount == 0) return;
+			if (table == null || rowIndex < 1) return;
 
-			int lastRow = table.RowCount;
-			var borderStyle = headerStyle.BottomBorder ?? headerStyle.TopBorder;
-			if (!borderStyle.HasValue) return;
-
-			for (int col = 1; col <= table.ColumnCount; col++)
+			for (int col = 1; col <= columnCount; col++)
 			{
-				var cell = table.GetCell(lastRow, col);
+				var cell = table.GetCell(rowIndex, col);
 				if (cell != null)
 				{
-					cell.SetBorder(BorderEdge.Bottom, borderStyle.Value);
+					cell.SetBorder(BorderEdge.Bottom, borderStyle);
 				}
 			}
 		}
 
 		public void DistributeColumnWidths(ITableContext table)
 		{
-			if (table == null || table.ColumnCount == 0) return;
+			if (table == null) return;
+
+			int columnCount = table.ColumnCount;
+			if (columnCount == 0) return;
 
 			float totalWidth = 0;
-			for (int col = 1; col <= table.ColumnCount; col++)
+			for (int col = 1; col <= columnCount; col++)
 			{
 				totalWidth += table.GetColumnWidth(col);
 			}
 
-			float avgWidth = totalWidth / table.ColumnCount;
-			for (int col = 1; col <= table.ColumnCount; col++)
+			float avgWidth = totalWidth / columnCount;
+			for (int col = 1; col <= columnCount; col++)
 			{
 				table.SetColumnWidth(col, avgWidth);
 			}
@@ -228,16 +307,19 @@ namespace PPA.Business.Services
 
 		public void DistributeRowHeights(ITableContext table)
 		{
-			if (table == null || table.RowCount == 0) return;
+			if (table == null) return;
+
+			int rowCount = table.RowCount;
+			if (rowCount == 0) return;
 
 			float totalHeight = 0;
-			for (int row = 1; row <= table.RowCount; row++)
+			for (int row = 1; row <= rowCount; row++)
 			{
 				totalHeight += table.GetRowHeight(row);
 			}
 
-			float avgHeight = totalHeight / table.RowCount;
-			for (int row = 1; row <= table.RowCount; row++)
+			float avgHeight = totalHeight / rowCount;
+			for (int row = 1; row <= rowCount; row++)
 			{
 				table.SetRowHeight(row, avgHeight);
 			}
@@ -255,11 +337,11 @@ namespace PPA.Business.Services
 				return new TableFormatOptions();
 			}
 
-			// 从配置映射 TableFormatOptions  
+			// 从配置映射 TableFormatOptions
 			var headerFont = tableConfig.HeaderRowFont;
 			var dataFont = tableConfig.DataRowFont;
 
-			// 表格设置（可为空，使用默认 false）  
+			// 表格设置（可为空，使用默认 false）
 			var settingsConfig = tableConfig.TableSettings;
 			var settings = settingsConfig == null
 				? new TableSettings()
@@ -273,7 +355,7 @@ namespace PPA.Business.Services
 					VertBanding = settingsConfig.VertBanding
 				};
 
-			// 主题色：优先用配置的 *ColorIndex，没有就留空让底层用默认  
+			// 主题色：优先用配置的 *ColorIndex，没有就留空让底层用默认
 			BorderStyle? headerBorder = null;
 			if (tableConfig.HeaderRowBorderColorIndex.HasValue)
 			{
@@ -379,24 +461,19 @@ namespace PPA.Business.Services
 
 			try
 			{
-				for (int row = 1; row <= table.RowCount; row++)
+				int rowCount = table.RowCount;
+				int columnCount = table.ColumnCount;
+
+				for (int row = 1; row <= rowCount; row++)
 				{
+					// 每行取一次字体对象，行内单元格共用（SetFont 为只读消费，无跨格状态）
 					var src = row == 1 ? headerCellStyle : dataCellStyle;
-					for (int col = 1; col <= table.ColumnCount; col++)
+					for (int col = 1; col <= columnCount; col++)
 					{
 						var cell = table.GetCell(row, col);
 						if (cell != null)
 						{
-							var cellFontStyle = new FontStyle
-							{
-								Name = src.Name,
-								NameFarEast = src.NameFarEast,
-								Size = src.Size,
-								Bold = src.Bold,
-								ColorRgb = src.ColorRgb,
-								ThemeColorIndex = src.ThemeColorIndex
-							};
-							cell.SetFont(cellFontStyle);
+							cell.SetFont(src);
 						}
 					}
 				}

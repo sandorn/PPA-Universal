@@ -12,8 +12,8 @@ namespace PPA.Core.Configuration
 		{
 			return new FontConfig
 			{
-				Name = "+mn-lt",
-				NameFarEast = "+mn-ea",
+				Name = StyleConstants.ThemeFontLatin,
+				NameFarEast = StyleConstants.ThemeFontFarEast,
 				Size = 16,
 				Bold = true,
 				ThemeColorIndex = ThemeColorIndexHelper.TryParse("Accent2")
@@ -25,8 +25,8 @@ namespace PPA.Core.Configuration
 		{
 			return new FontConfig
 			{
-				Name = "+mn-lt",
-				NameFarEast = "+mn-ea",
+				Name = StyleConstants.ThemeFontLatin,
+				NameFarEast = StyleConstants.ThemeFontFarEast,
 				Size = 11,
 				Bold = true,
 				ThemeColorIndex = ThemeColorIndexHelper.TryParse("Dark1")
@@ -38,8 +38,8 @@ namespace PPA.Core.Configuration
 		{
 			return new FontConfig
 			{
-				Name = "+mn-lt",
-				NameFarEast = "+mn-ea",
+				Name = StyleConstants.ThemeFontLatin,
+				NameFarEast = StyleConstants.ThemeFontFarEast,
 				Size = 8,
 				Bold = false,
 				ThemeColorIndex = ThemeColorIndexHelper.TryParse("Dark1")
