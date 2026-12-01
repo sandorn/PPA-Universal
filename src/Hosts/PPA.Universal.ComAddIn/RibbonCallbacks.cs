@@ -975,6 +975,37 @@ namespace PPA.Universal.ComAddIn
 
 		#endregion
 
+		/// <summary>
+		/// 从磁盘重新加载 PPAConfig.xml 并即时生效（P8）。
+		/// 配置为注入单例、就地替换节点，各服务后续取值即读到新配置。
+		/// </summary>
+		public void OnReloadConfig(object control)
+		{
+			try
+			{
+				var cfg = UniversalIntegration.GetService<PPAConfig>();
+				if (cfg == null)
+				{
+					ShowWarning("配置实例不可用，请重启加载项后重试");
+					return;
+				}
+
+				if (!cfg.Reload())
+				{
+					ShowError("重新加载配置失败（文件缺失或格式损坏），当前仍使用内存中的旧配置");
+					return;
+				}
+
+				UniversalIntegration.Logger?.LogInformation($"配置已从磁盘重新加载: {cfg.SourcePath}");
+				ComDialogChrome.NotifyInfo("配置已重新加载，后续操作即使用新配置");
+			}
+			catch (Exception ex)
+			{
+				UniversalIntegration.Logger?.LogError($"重新加载配置失败: {ex.Message}", ex);
+				ShowError($"重新加载配置失败: {ex.Message}");
+			}
+		}
+
 		#region 调试
 
 		public void OnDebug(object control)

@@ -32,7 +32,50 @@ namespace PPA.Core.Configuration
 		[XmlElement("Duplicate")]
 		public DuplicateConfig Duplicate { get; set; }
 
+		/// <summary>本次配置所加载的文件路径（由 <see cref="LoadOrCreate"/> 记录，供 <see cref="Reload"/> 复用）。</summary>
+		public string SourcePath { get; private set; }
+
+		/// <summary>
+		/// 从 <see cref="SourcePath"/> 重新解析配置并就地替换全部配置节点。
+		/// 配置对象以单例注入各服务，就地替换引用即可即时生效，无需重建 DI。
+		/// 失败时保留内存中的旧配置并返回 false。
+		/// </summary>
+		public bool Reload()
+		{
+			var path = SourcePath;
+			if (string.IsNullOrWhiteSpace(path)) return false;
+
+			try
+			{
+				// 不用 LoadOrCreate：它在解析失败时会把文件重写为默认模板，
+				// 重载入口必须非破坏——文件损坏/缺失时返回 false 并保留内存旧配置
+				var fresh = TryLoadWithXDocument(path);
+				if (fresh == null) return false;
+				fresh.SourcePath = path;
+
+				Defaults = fresh.Defaults;
+				Table = fresh.Table;
+				Text = fresh.Text;
+				Chart = fresh.Chart;
+				GlassCard = fresh.GlassCard;
+				Logging = fresh.Logging;
+				Duplicate = fresh.Duplicate;
+				return true;
+			}
+			catch (Exception)
+			{
+				return false;
+			}
+		}
+
 		public static PPAConfig LoadOrCreate(string configPath)
+		{
+			var config = LoadOrCreateCore(configPath);
+			if (config != null) config.SourcePath = configPath;
+			return config;
+		}
+
+		private static PPAConfig LoadOrCreateCore(string configPath)
 		{
 			if (string.IsNullOrWhiteSpace(configPath))
 			{

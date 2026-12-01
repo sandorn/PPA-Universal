@@ -199,6 +199,9 @@ namespace PPA.Universal.ComAddIn
 		// RibbonX loadImage
 		public IPictureDisp LoadImage(string imageId) => EnsureCallbacks().LoadImage(imageId);
 
+		// RibbonX getEnabled：按钮状态联动（灰化不满足选择前置条件的按钮）
+		public bool OnGetEnabled(IRibbonControl control) => EnsureCallbacks().OnGetEnabled(control);
+
 		// 对齐操作
 		public void OnAlignLeft(IRibbonControl control) => _ribbonCallbacks?.OnAlignLeft(control);
 		public void OnAlignRight(IRibbonControl control) => _ribbonCallbacks?.OnAlignRight(control);
@@ -221,6 +224,9 @@ namespace PPA.Universal.ComAddIn
 
 		// 形状复制
 		public void OnMatrixCopy(IRibbonControl control) => EnsureCallbacks().OnMatrixCopy(control);
+
+		// RibbonX onAction：从磁盘重新加载 PPAConfig.xml 并即时生效
+		public void OnReloadConfig(IRibbonControl control) => EnsureCallbacks().OnReloadConfig(control);
 		public void OnLinearCopy(IRibbonControl control) => EnsureCallbacks().OnLinearCopy(control);
 
 		// 吸附

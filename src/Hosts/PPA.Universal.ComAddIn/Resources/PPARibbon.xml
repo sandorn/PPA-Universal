@@ -167,6 +167,10 @@
 
         <!-- 调试组 -->
         <group id="grpDebug" label="调试">
+          <button id="btnReloadConfig" label="重载配置"
+                  image="调试.png"
+                  onAction="OnReloadConfig" screentip="重新加载配置"
+                  supertip="从磁盘重新读取 PPAConfig.xml 并即时生效，无需重启宿主"/>
           <button id="btnDebug" label="调试"
                   image="调试.png" 
                   onAction="OnDebug" screentip="调试工具" supertip="用于测试新功能的调试入口"/>

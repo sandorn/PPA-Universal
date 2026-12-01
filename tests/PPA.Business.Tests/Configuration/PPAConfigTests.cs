@@ -20,6 +20,30 @@ namespace PPA.Business.Tests.Configuration
 			try { Directory.Delete(_tempDir, true); } catch { }
 		}
 
+[Fact]
+		public void Reload_PicksUp_EditedFileInPlace()
+		{
+			var configPath = Path.Combine(_tempDir, "reload.xml");
+
+			var config = PPAConfig.LoadOrCreate(configPath);
+			Assert.NotNull(config);
+			var originalPlaces = config.Table?.DecimalPlaces;
+
+			// 模拟用户手改配置文件
+			var doc = System.Xml.Linq.XDocument.Load(configPath);
+			var table = doc.Root.Element("Table");
+			table.SetAttributeValue("DecimalPlaces", (originalPlaces ?? 0) + 3);
+			doc.Save(configPath);
+
+			Assert.True(config.Reload());
+			Assert.Equal((originalPlaces ?? 0) + 3, config.Table.DecimalPlaces);
+
+			// 破坏文件后 Reload 失败并保留旧值
+			File.WriteAllText(configPath, "<not-valid");
+			Assert.False(config.Reload());
+			Assert.Equal((originalPlaces ?? 0) + 3, config.Table.DecimalPlaces);
+		}
+
 		[Fact]
 		public void LoadOrCreate_MissingFile_creates_default_config()
 		{
