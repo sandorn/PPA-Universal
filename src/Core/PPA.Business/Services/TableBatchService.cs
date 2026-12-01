@@ -1,3 +1,5 @@
+using System;
+using System.Threading;
 using System.Collections.Generic;
 using System.Linq;
 using PPA.Business.Abstractions;
@@ -22,7 +24,7 @@ namespace PPA.Business.Services
 			_shapeOps = shapeOps;
 		}
 
-		public void FormatAllTables(IApplicationContext context)
+		public void FormatAllTables(IApplicationContext context, IProgress<int> progress = null, CancellationToken token = default(CancellationToken))
 		{
 			if (context?.ActivePresentation == null)
 			{
@@ -34,6 +36,11 @@ namespace PPA.Business.Services
 			int n = 0;
 			for (int i = 1; i <= pres.SlideCount; i++)
 			{
+				if (token.IsCancellationRequested)
+				{
+					_logger.LogInformation($"全稿批量三线表被用户中止（已处理 {i - 1} 页，共 {pres.SlideCount} 页）");
+					break;
+				}
 				try
 				{
 					var slide = pres.GetSlide(i);
@@ -43,6 +50,7 @@ namespace PPA.Business.Services
 				{
 					_logger.LogError($"批量格式化：幻灯片 {i} 处理失败: {ex.Message}", ex);
 				}
+				progress?.Report(i);
 			}
 
 			_logger.LogInformation($"全稿批量三线表格式已处理 {n} 个表格");

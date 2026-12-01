@@ -1,3 +1,5 @@
+using System;
+using System.Threading;
 using System.Collections.Generic;
 using System.Linq;
 using PPA.Business.Abstractions;
@@ -94,7 +96,8 @@ namespace PPA.Business.Services
 			_logger.LogInformation("文本替换完成");
 		}
 
-		public void FormatTextBoxFont(IEnumerable<IShapeContext> shapes, FontStyle fontStyle = null)
+		public void FormatTextBoxFont(IEnumerable<IShapeContext> shapes, FontStyle fontStyle = null,
+			IProgress<int> progress = null, CancellationToken token = default(CancellationToken))
 		{
 			var shapeList = shapes?.ToList();
 			if (shapeList == null || shapeList.Count == 0)
@@ -111,9 +114,15 @@ namespace PPA.Business.Services
 
 			_logger.LogInformation($"格式化 {shapeList.Count} 个文本框的字体");
 
-			foreach (var shape in shapeList)
+			for (int idx = 0; idx < shapeList.Count; idx++)
 			{
-				if (shape?.HasTextFrame != true) continue;
+				if (token.IsCancellationRequested)
+				{
+					_logger.LogInformation($"文本框字体批处理被用户中止（已处理 {idx}/{shapeList.Count}）");
+					break;
+				}
+				var shape = shapeList[idx];
+				if (shape?.HasTextFrame != true) { progress?.Report(idx + 1); continue; }
 
 				try
 				{
@@ -124,6 +133,7 @@ namespace PPA.Business.Services
 				{
 					_logger.LogError($"格式化文本框字体失败: {ex.Message}", ex);
 				}
+				progress?.Report(idx + 1);
 			}
 
 			_logger.LogInformation("文本框字体格式化完成");

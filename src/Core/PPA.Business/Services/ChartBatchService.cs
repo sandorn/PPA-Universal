@@ -1,3 +1,5 @@
+using System;
+using System.Threading;
 using System.Collections.Generic;
 using System.Linq;
 using PPA.Business.Abstractions;
@@ -72,7 +74,8 @@ namespace PPA.Business.Services
 			FormatChartFont(chartShapes, null);
 		}
 
-		public void FormatChartFont(IEnumerable<IShapeContext> shapes, FontStyle fontStyle = null)
+		public void FormatChartFont(IEnumerable<IShapeContext> shapes, FontStyle fontStyle = null,
+			IProgress<int> progress = null, CancellationToken token = default(CancellationToken))
 		{
 			var shapeList = shapes?.ToList();
 			if (shapeList == null || shapeList.Count == 0)
@@ -86,9 +89,15 @@ namespace PPA.Business.Services
 
 			_logger.LogInformation($"格式化 {shapeList.Count} 个图表的字体");
 
-			foreach (var shape in shapeList)
+			for (int idx = 0; idx < shapeList.Count; idx++)
 			{
-				if (shape?.IsChart != true || shape.NativeShape == null) continue;
+				if (token.IsCancellationRequested)
+				{
+					_logger.LogInformation($"图表字体批处理被用户中止（已处理 {idx}/{shapeList.Count}）");
+					break;
+				}
+				var shape = shapeList[idx];
+				if (shape?.IsChart != true || shape.NativeShape == null) { progress?.Report(idx + 1); continue; }
 
 				try
 				{
@@ -99,6 +108,7 @@ namespace PPA.Business.Services
 				{
 					_logger.LogError($"格式化图表字体失败: {ex.Message}", ex);
 				}
+				progress?.Report(idx + 1);
 			}
 
 			_logger.LogInformation("图表字体格式化完成");

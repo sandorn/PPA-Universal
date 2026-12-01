@@ -1,3 +1,4 @@
+using System.Threading;
 using PPA.Core.Abstraction;
 
 namespace PPA.Business.Abstractions
@@ -11,7 +12,9 @@ namespace PPA.Business.Abstractions
 		/// 批量格式化表格
 		/// </summary>
 		/// <param name="context">应用程序上下文</param>
-		void FormatAllTables(IApplicationContext context);
+		void FormatAllTables(IApplicationContext context,
+			System.IProgress<int> progress = null,
+			CancellationToken token = default(CancellationToken));
 
 		/// <summary>
 		/// 批量格式化选中的表格
@@ -65,7 +68,9 @@ namespace PPA.Business.Abstractions
 		/// </summary>
 		/// <param name="shapes">文本框形状集合</param>
 		/// <param name="fontStyle">字体样式</param>
-		void FormatTextBoxFont(System.Collections.Generic.IEnumerable<IShapeContext> shapes, FontStyle fontStyle = null);
+		void FormatTextBoxFont(System.Collections.Generic.IEnumerable<IShapeContext> shapes, FontStyle fontStyle = null,
+			System.IProgress<int> progress = null,
+			CancellationToken token = default(CancellationToken));
 	}
 
 	/// <summary>
@@ -88,6 +93,8 @@ namespace PPA.Business.Abstractions
 		/// </summary>
 		/// <param name="shapes">图表形状集合</param>
 		/// <param name="fontStyle">字体样式</param>
-		void FormatChartFont(System.Collections.Generic.IEnumerable<IShapeContext> shapes, FontStyle fontStyle = null);
+		void FormatChartFont(System.Collections.Generic.IEnumerable<IShapeContext> shapes, FontStyle fontStyle = null,
+			System.IProgress<int> progress = null,
+			CancellationToken token = default(CancellationToken));
 	}
 }

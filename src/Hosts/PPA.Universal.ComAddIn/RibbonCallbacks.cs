@@ -659,10 +659,17 @@ namespace PPA.Universal.ComAddIn
 				var undoScope = CreateBatchUndoScope("格式化表格字体");
 				if (undoScope == null) return;
 				using (undoScope)
+				using (var progress = BatchProgress.Begin("表格字体", tableShapes.Count))
 				{
+					int done = 0;
 					foreach (var shape in tableShapes)
 					{
 						formatService.FormatTableFont(shape.Table);
+						if (!progress.Step(++done))
+						{
+							UniversalIntegration.Logger?.LogWarning($"用户中止表格字体批处理（已处理 {done}/{tableShapes.Count}）");
+							break;
+						}
 					}
 				}
 
@@ -707,8 +714,11 @@ namespace PPA.Universal.ComAddIn
 				var undoScope = CreateBatchUndoScope("格式化文本框字体");
 				if (undoScope == null) return;
 				using (undoScope)
+				using (var progress = BatchProgress.Begin("文本框字体", textBoxShapes.Count))
 				{
-					textService.FormatTextBoxFont(textBoxShapes, fontStyle);
+					textService.FormatTextBoxFont(textBoxShapes, fontStyle, progress.ToProgress(), progress.Token);
+					if (progress.CancelRequested)
+						UniversalIntegration.Logger?.LogWarning($"用户中止文本框字体批处理（共 {textBoxShapes.Count} 个）");
 				}
 
 				UniversalIntegration.Logger?.LogInformation($"已格式化 {textBoxShapes.Count} 个文本框的字体");
@@ -749,9 +759,12 @@ namespace PPA.Universal.ComAddIn
 				var undoScope = CreateBatchUndoScope("格式化图表字体");
 				if (undoScope == null) return;
 				using (undoScope)
+				using (var progress = BatchProgress.Begin("图表字体", chartShapes.Count))
 				{
 					// 由业务层从 PPAConfig 读取标题/图例字体；缺失时使用内置固定默认值
-					chartService.FormatChartFont(chartShapes, null);
+					chartService.FormatChartFont(chartShapes, null, progress.ToProgress(), progress.Token);
+					if (progress.CancelRequested)
+						UniversalIntegration.Logger?.LogWarning($"用户中止图表字体批处理（共 {chartShapes.Count} 个）");
 				}
 
 				UniversalIntegration.Logger?.LogInformation($"已格式化 {chartShapes.Count} 个图表的字体");
@@ -844,12 +857,19 @@ namespace PPA.Universal.ComAddIn
 				var undoScope = CreateBatchUndoScope("三线表格式化");
 				if (undoScope == null) return;
 				using (undoScope)
+				using (var progress = BatchProgress.Begin("三线表", tableShapes.Count))
 				{
 					TryClearTableFormatMenu(context);
 
+					int done = 0;
 					foreach (var shape in tableShapes)
 					{
 						formatService.FormatTableAsThreeLine(shape.Table);
+						if (!progress.Step(++done))
+						{
+							UniversalIntegration.Logger?.LogWarning($"用户中止三线表批处理（已处理 {done}/{tableShapes.Count}）");
+							break;
+						}
 					}
 				}
 
@@ -884,9 +904,12 @@ namespace PPA.Universal.ComAddIn
 				var undoScope = CreateBatchUndoScope("全稿表格三线表");
 				if (undoScope == null) return;
 				using (undoScope)
+				using (var progress = BatchProgress.Begin("全稿三线表", context.ActivePresentation?.SlideCount ?? 0))
 				{
 					TryClearTableFormatMenu(context);
-					batch.FormatAllTables(context);
+					batch.FormatAllTables(context, progress.ToProgress(), progress.Token);
+					if (progress.CancelRequested)
+						UniversalIntegration.Logger?.LogWarning("全稿三线表批处理被用户中止");
 				}
 
 				UniversalIntegration.Logger?.LogInformation("全稿表格三线表批量处理完成");
