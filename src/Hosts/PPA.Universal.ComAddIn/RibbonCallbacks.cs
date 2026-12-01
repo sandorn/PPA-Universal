@@ -57,6 +57,113 @@ namespace PPA.Universal.ComAddIn
 			UniversalIntegration.Logger?.LogInformation("Ribbon loaded successfully");
 		}
 
+		#region 按钮状态（getEnabled）
+
+		/// <summary>需要至少 2 个选中形状（或对单形状按幻灯片参考）才可用的按钮。</summary>
+		private static readonly HashSet<string> NeedTwoShapes = new HashSet<string>(StringComparer.Ordinal)
+		{
+			"btnAlignLeft", "btnAlignCenter", "btnAlignRight",
+			"btnAlignTop", "btnAlignMiddle", "btnAlignBottom",
+			"btnDistributeH", "btnDistributeV",
+			"Bt121", "Bt122", "Bt123", "Bt124",
+			"btnEqualWidth", "btnEqualHeight", "btnEqualSize",
+			"Bt204", "Bt211", "Bt212", "Bt213", "Bt214"
+		};
+
+		/// <summary>需要至少 1 个选中形状的按钮。</summary>
+		private static readonly HashSet<string> NeedOneShape = new HashSet<string>(StringComparer.Ordinal)
+		{
+			"btnMatrixCopy", "btnLinearCopy", "Bt401", "Bt402", "btnGlassCard"
+		};
+
+		/// <summary>选中内容须包含表格的按钮。</summary>
+		private static readonly HashSet<string> NeedTable = new HashSet<string>(StringComparer.Ordinal)
+		{
+			"btnTableThreeLine", "Bt501"
+		};
+
+		/// <summary>选中内容须包含图表的按钮。</summary>
+		private static readonly HashSet<string> NeedChart = new HashSet<string>(StringComparer.Ordinal)
+		{
+			"Bt503"
+		};
+
+		/// <summary>选中内容须包含带文本框形状的按钮。</summary>
+		private static readonly HashSet<string> NeedTextShape = new HashSet<string>(StringComparer.Ordinal)
+		{
+			"Bt502"
+		};
+
+		/// <summary>
+		/// Ribbon getEnabled 回调：按当前选择灰化不满足前置条件的按钮，
+		/// 避免用户点了才报错。判定不了时一律返回 true，宁可用不可堵。
+		/// 状态刷新时机：切换功能页重新查询；命令执行完成后主动 Invalidate。
+		/// </summary>
+		public bool OnGetEnabled(object control)
+		{
+			try
+			{
+				string id = ((dynamic)control)?.Id;
+				if (string.IsNullOrEmpty(id))
+					return true;
+
+				bool needsTwo = NeedTwoShapes.Contains(id);
+				bool needsOne = NeedOneShape.Contains(id);
+				bool needsTable = NeedTable.Contains(id);
+				bool needsChart = NeedChart.Contains(id);
+				bool needsText = NeedTextShape.Contains(id);
+				if (!needsTwo && !needsOne && !needsTable && !needsChart && !needsText)
+					return true;
+
+				var selection = UniversalIntegration.Context?.Selection;
+				if (selection == null || !selection.HasSelection)
+					return false;
+
+				if (needsTable || needsChart || needsText)
+				{
+					var shapes = selection.SelectedShapes;
+					if (shapes == null) return false;
+					foreach (var shape in shapes)
+					{
+						if (shape == null) continue;
+						if (needsTable && shape.IsTable) return true;
+						if (needsChart && shape.IsChart) return true;
+						if (needsText && shape.HasTextFrame) return true;
+					}
+					return false;
+				}
+
+				int count = selection.ShapeCount;
+				if (needsTwo)
+					return count >= 2 || (_currentReference == AlignmentReference.Slide && count >= 1);
+				return count >= 1;
+			}
+			catch (Exception ex)
+			{
+				UniversalIntegration.Logger?.LogDebug($"OnGetEnabled 状态查询异常，回退为可用: {ex.Message}");
+				return true;
+			}
+		}
+
+		/// <summary>
+		/// 命令执行后主动刷新 Ribbon 状态（IRibbonUI.Invalidate）。
+		/// 失败静默——刷新属锦上添花，不得影响主命令。
+		/// </summary>
+		private void RefreshRibbonState()
+		{
+			try
+			{
+				if (_ribbon != null)
+					((dynamic)_ribbon).Invalidate();
+			}
+			catch (Exception ex)
+			{
+				UniversalIntegration.Logger?.LogDebug($"刷新 Ribbon 状态失败: {ex.Message}");
+			}
+		}
+
+		#endregion
+
 		#region Ribbon 资源（图标）
 
 		/// <summary>
@@ -262,6 +369,7 @@ namespace PPA.Universal.ComAddIn
 				}
 
 				UniversalIntegration.Logger?.LogInformation("交换大小和位置完成");
+				RefreshRibbonState();
 			}
 			catch (Exception ex)
 			{
@@ -310,6 +418,7 @@ namespace PPA.Universal.ComAddIn
 				}
 
 				UniversalIntegration.Logger?.LogInformation($"矩阵复制完成: {rows}行 x {columns}列");
+				RefreshRibbonState();
 			}
 			catch (Exception ex)
 			{
@@ -354,6 +463,7 @@ namespace PPA.Universal.ComAddIn
 				}
 
 				UniversalIntegration.Logger?.LogInformation($"线性复制完成: {count}个, 方向: {direction}");
+				RefreshRibbonState();
 			}
 			catch (Exception ex)
 			{
@@ -387,6 +497,7 @@ namespace PPA.Universal.ComAddIn
 						visibilityService.HideShapes(shapes);
 					}
 					UniversalIntegration.Logger?.LogInformation($"已隐藏 {shapes.Count} 个对象");
+					RefreshRibbonState();
 				}
 				else
 				{
@@ -403,6 +514,7 @@ namespace PPA.Universal.ComAddIn
 						visibilityService.ShowAllHiddenShapes(context.ActiveWindow.ActiveSlide);
 					}
 					UniversalIntegration.Logger?.LogInformation("已显示所有隐藏的对象");
+					RefreshRibbonState();
 				}
 			}
 			catch (Exception ex)
@@ -436,6 +548,7 @@ namespace PPA.Universal.ComAddIn
 						creationService.CreateRectanglesAtShapes(shapes);
 					}
 					UniversalIntegration.Logger?.LogInformation($"已在 {shapes.Count} 个形状位置创建矩形");
+					RefreshRibbonState();
 				}
 				else
 				{
@@ -453,6 +566,7 @@ namespace PPA.Universal.ComAddIn
 						creationService.CreateRectanglesOnSlides(slides);
 					}
 					UniversalIntegration.Logger?.LogInformation("已在当前幻灯片创建矩形");
+					RefreshRibbonState();
 				}
 			}
 			catch (Exception ex)
@@ -493,6 +607,7 @@ namespace PPA.Universal.ComAddIn
 						cropService.CropShapesToSlide(shapes, context.ActiveWindow.ActiveSlide);
 					}
 					UniversalIntegration.Logger?.LogInformation($"已裁除 {shapes.Count} 个对象的边角料");
+					RefreshRibbonState();
 				}
 				else
 				{
@@ -502,6 +617,7 @@ namespace PPA.Universal.ComAddIn
 						cropService.CropAllShapesToSlide(context.ActiveWindow.ActiveSlide);
 					}
 					UniversalIntegration.Logger?.LogInformation("已裁除当前幻灯片所有对象的边角料");
+					RefreshRibbonState();
 				}
 			}
 			catch (Exception ex)
@@ -549,6 +665,7 @@ namespace PPA.Universal.ComAddIn
 				}
 
 				UniversalIntegration.Logger?.LogInformation($"已格式化 {tableShapes.Count} 个表格的字体");
+				RefreshRibbonState();
 			}
 			catch (Exception ex)
 			{
@@ -591,6 +708,7 @@ namespace PPA.Universal.ComAddIn
 				}
 
 				UniversalIntegration.Logger?.LogInformation($"已格式化 {textBoxShapes.Count} 个文本框的字体");
+				RefreshRibbonState();
 			}
 			catch (Exception ex)
 			{
@@ -631,6 +749,7 @@ namespace PPA.Universal.ComAddIn
 				}
 
 				UniversalIntegration.Logger?.LogInformation($"已格式化 {chartShapes.Count} 个图表的字体");
+				RefreshRibbonState();
 			}
 			catch (Exception ex)
 			{
@@ -727,6 +846,7 @@ namespace PPA.Universal.ComAddIn
 				}
 
 				UniversalIntegration.Logger?.LogInformation($"已对 {tableShapes.Count} 个表格应用三线表格式");
+				RefreshRibbonState();
 			}
 			catch (Exception ex)
 			{
@@ -760,6 +880,7 @@ namespace PPA.Universal.ComAddIn
 				}
 
 				UniversalIntegration.Logger?.LogInformation("全稿表格三线表批量处理完成");
+				RefreshRibbonState();
 			}
 			catch (Exception ex)
 			{
