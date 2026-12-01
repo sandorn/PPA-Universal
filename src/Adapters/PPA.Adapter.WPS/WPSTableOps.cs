@@ -17,25 +17,23 @@ namespace PPA.Adapter.WPS
 		}
 		public int GetRowCount(object table)
 		{
-			dynamic dynTable = table;
-			try { return dynTable?.Rows?.Count ?? 0; }
-			catch (Exception ex) { _logger.LogDebug($"WPSTableOps 操作失败: {ex.Message}"); return 0; }
+			// P13 示范迁移：晚绑定原语收口，语义与原 dynamic+try/catch 完全一致
+			return WpsInvoke.TryGet(table, "Rows", out var rows)
+				? WpsInvoke.Get<int>(rows, WpsInvoke.Members.Count)
+				: 0;
 		}
 
 		public int GetColumnCount(object table)
 		{
-			dynamic dynTable = table;
-			try { return dynTable?.Columns?.Count ?? 0; }
-			catch (Exception ex) { _logger.LogDebug($"WPSTableOps 操作失败: {ex.Message}"); return 0; }
+			return WpsInvoke.TryGet(table, "Columns", out var cols)
+				? WpsInvoke.Get<int>(cols, WpsInvoke.Members.Count)
+				: 0;
 		}
 
 		public object GetCell(object table, int row, int col)
 		{
-			dynamic dynTable = table;
-			if (dynTable == null) return null;
-
-			try { return dynTable.Cell(row, col); }
-			catch (Exception ex) { _logger.LogDebug($"WPSTableOps 操作失败: {ex.Message}"); return null; }
+			WpsInvoke.TryCall(table, "Cell", out var cell, row, col);
+			return cell;
 		}
 
 		public void SetCellText(object cell, string text)
