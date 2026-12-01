@@ -49,7 +49,7 @@ namespace PPA.Adapter.WPS
 				dynamic shape = cleanup.Track(shapes.AddShape(WPSHelper.ShapeTypeId.RoundedRectangle, rect.Left, rect.Top, rect.Width, rect.Height));
 
 				// 设置名称
-				try { shape.Name = "PPA_GlassCard_" + DateTime.Now.Ticks; } catch { }
+				try { shape.Name = "PPA_GlassCard_" + DateTime.Now.Ticks; } catch (Exception ex) { AdapterDiagnostics.Catch(ex, "WPSGlassCardRenderer.RenderGlassCard"); }
 
 				// 3. 初步设置样式（半透明白色填充 + 边框）
 				// 边框：为避免出现黑色/深色边框，这里在 WPS 上统一使用白色细边
@@ -69,13 +69,14 @@ namespace PPA.Adapter.WPS
 				{
 					dynamic fill = cleanup.Track(shape.Fill);
 					fill.Visible = -1; // msoTrue
-					try { fill.Solid(); } catch { }
+					try { fill.Solid(); } catch (Exception ex) { AdapterDiagnostics.Catch(ex, "WPSGlassCardRenderer.RenderGlassCard"); }
 					fill.ForeColor.RGB = WPSHelper.RgbColor.White;
 												   // 使用略高透明度，让背景内容更明显透出
 					fill.Transparency = 0.35f;
 				}
-				catch
+				catch (Exception ex)
 				{
+					AdapterDiagnostics.Catch(ex, "WPSGlassCardRenderer.RenderGlassCard");
 					// 渐变应用失败时，退回到简单半透明填充
 					dynamic fill2 = cleanup.Track(shape.Fill);
 						fill2.Visible = -1; // msoTrue
@@ -105,7 +106,7 @@ namespace PPA.Adapter.WPS
 
 
 				}
-				catch { }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "WPSGlassCardRenderer.RenderGlassCard"); }
 
 				_logger.LogInformation("成功创建 WPS 卡片形状");
 			}

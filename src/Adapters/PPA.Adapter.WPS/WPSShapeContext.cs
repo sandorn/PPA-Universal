@@ -1,4 +1,6 @@
+using System;
 using PPA.Core.Abstraction;
+using PPA.Logging;
 
 namespace PPA.Adapter.WPS
 {
@@ -19,12 +21,12 @@ namespace PPA.Adapter.WPS
 			get
 			{
 				try { return _shape?.Name ?? string.Empty; }
-				catch { return string.Empty; }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "WPSShapeContext.Name"); return string.Empty; }
 			}
 			set
 			{
 				try { if (_shape != null) _shape.Name = value; }
-				catch { }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "WPSShapeContext.Name"); }
 			}
 		}
 
@@ -48,8 +50,9 @@ namespace PPA.Adapter.WPS
 						default: return ShapeType.Other;
 					}
 				}
-				catch
+				catch (Exception ex)
 				{
+					AdapterDiagnostics.Catch(ex, "WPSShapeContext.ShapeType");
 					return ShapeType.Other;
 				}
 			}
@@ -68,8 +71,9 @@ namespace PPA.Adapter.WPS
 						(float)(_shape?.Height ?? 0)
 					);
 				}
-				catch
+				catch (Exception ex)
 				{
+					AdapterDiagnostics.Catch(ex, "WPSShapeContext.Bounds");
 					return new ShapeRect();
 				}
 			}
@@ -83,7 +87,7 @@ namespace PPA.Adapter.WPS
 					_shape.Width = value.Width;
 					_shape.Height = value.Height;
 				}
-				catch { }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "WPSShapeContext.Bounds"); }
 			}
 		}
 
@@ -92,12 +96,12 @@ namespace PPA.Adapter.WPS
 			get
 			{
 				try { return (float)(_shape?.Rotation ?? 0); }
-				catch { return 0; }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "WPSShapeContext.Rotation"); return 0; }
 			}
 			set
 			{
 				try { if (_shape != null) _shape.Rotation = value; }
-				catch { }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "WPSShapeContext.Rotation"); }
 			}
 		}
 
@@ -111,8 +115,9 @@ namespace PPA.Adapter.WPS
 					int hasTable = _shape?.HasTable ?? 0;
 					return hasTable == WPSHelper.TriState.True;
 				}
-				catch
+				catch (Exception ex)
 				{
+					AdapterDiagnostics.Catch(ex, "WPSShapeContext.IsTable");
 					return false;
 				}
 			}
@@ -127,8 +132,9 @@ namespace PPA.Adapter.WPS
 					int hasChart = _shape?.HasChart ?? 0;
 					return hasChart == WPSHelper.TriState.True;
 				}
-				catch
+				catch (Exception ex)
 				{
+					AdapterDiagnostics.Catch(ex, "WPSShapeContext.IsChart");
 					return false;
 				}
 			}
@@ -143,8 +149,9 @@ namespace PPA.Adapter.WPS
 					int hasTextFrame = _shape?.HasTextFrame ?? 0;
 					return hasTextFrame == WPSHelper.TriState.True;
 				}
-				catch
+				catch (Exception ex)
 				{
+					AdapterDiagnostics.Catch(ex, "WPSShapeContext.HasTextFrame");
 					return false;
 				}
 			}
@@ -160,8 +167,9 @@ namespace PPA.Adapter.WPS
 					dynamic table = _shape?.Table;
 					return table != null ? new WPSTableContext(table) : null;
 				}
-				catch
+				catch (Exception ex)
 				{
+					AdapterDiagnostics.Catch(ex, "WPSShapeContext.Table");
 					return null;
 				}
 			}

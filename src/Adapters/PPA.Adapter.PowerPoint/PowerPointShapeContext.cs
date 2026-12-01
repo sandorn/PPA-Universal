@@ -1,5 +1,7 @@
+using System;
 using PPA.Core.Abstraction;
 using NETOP = NetOffice.PowerPointApi;
+using PPA.Logging;
 
 namespace PPA.Adapter.PowerPoint
 {
@@ -43,8 +45,9 @@ namespace PPA.Adapter.PowerPoint
 						default: return ShapeType.Other;
 					}
 				}
-				catch
+				catch (Exception ex)
 				{
+					AdapterDiagnostics.Catch(ex, "PowerPointShapeContext.ShapeType");
 					return ShapeType.Other;
 				}
 			}
@@ -63,8 +66,9 @@ namespace PPA.Adapter.PowerPoint
 						_shape?.Height ?? 0
 					);
 				}
-				catch
+				catch (Exception ex)
 				{
+					AdapterDiagnostics.Catch(ex, "PowerPointShapeContext.Bounds");
 					return new ShapeRect();
 				}
 			}
@@ -78,7 +82,7 @@ namespace PPA.Adapter.PowerPoint
 					_shape.Width = value.Width;
 					_shape.Height = value.Height;
 				}
-				catch { }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "PowerPointShapeContext.Bounds"); }
 			}
 		}
 
@@ -87,12 +91,12 @@ namespace PPA.Adapter.PowerPoint
 			get
 			{
 				try { return _shape?.Rotation ?? 0; }
-				catch { return 0; }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "PowerPointShapeContext.Rotation"); return 0; }
 			}
 			set
 			{
 				try { if (_shape != null) _shape.Rotation = value; }
-				catch { }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "PowerPointShapeContext.Rotation"); }
 			}
 		}
 
@@ -101,7 +105,7 @@ namespace PPA.Adapter.PowerPoint
 			get
 			{
 				try { return _shape?.HasTable == NetOffice.OfficeApi.Enums.MsoTriState.msoTrue; }
-				catch { return false; }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "PowerPointShapeContext.IsTable"); return false; }
 			}
 		}
 
@@ -110,7 +114,7 @@ namespace PPA.Adapter.PowerPoint
 			get
 			{
 				try { return _shape?.HasChart == NetOffice.OfficeApi.Enums.MsoTriState.msoTrue; }
-				catch { return false; }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "PowerPointShapeContext.IsChart"); return false; }
 			}
 		}
 
@@ -119,7 +123,7 @@ namespace PPA.Adapter.PowerPoint
 			get
 			{
 				try { return _shape?.HasTextFrame == NetOffice.OfficeApi.Enums.MsoTriState.msoTrue; }
-				catch { return false; }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "PowerPointShapeContext.HasTextFrame"); return false; }
 			}
 		}
 
@@ -133,8 +137,9 @@ namespace PPA.Adapter.PowerPoint
 					var table = _shape?.Table;
 					return table != null ? new PowerPointTableContext(table) : null;
 				}
-				catch
+				catch (Exception ex)
 				{
+					AdapterDiagnostics.Catch(ex, "PowerPointShapeContext.Table");
 					return null;
 				}
 			}

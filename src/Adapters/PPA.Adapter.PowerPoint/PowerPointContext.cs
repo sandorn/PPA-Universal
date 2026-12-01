@@ -1,6 +1,8 @@
+using System;
 using PPA.Core.Abstraction;
 using PPA.Core.Configuration;
 using NETOP = NetOffice.PowerPointApi;
+using PPA.Logging;
 
 namespace PPA.Adapter.PowerPoint
 {
@@ -35,8 +37,9 @@ namespace PPA.Adapter.PowerPoint
 					var pres = _netApp?.ActivePresentation;
 					return pres != null ? new PowerPointPresentationContext(pres, _slideWidthFallback, _slideHeightFallback) : null;
 				}
-				catch
+				catch (Exception ex)
 				{
+					AdapterDiagnostics.Catch(ex, "PowerPointContext.ActivePresentation");
 					return null;
 				}
 			}
@@ -51,8 +54,9 @@ namespace PPA.Adapter.PowerPoint
 					var window = _netApp?.ActiveWindow;
 					return window != null ? new PowerPointWindowContext(window) : null;
 				}
-				catch
+				catch (Exception ex)
 				{
+					AdapterDiagnostics.Catch(ex, "PowerPointContext.ActiveWindow");
 					return null;
 				}
 			}
@@ -67,8 +71,9 @@ namespace PPA.Adapter.PowerPoint
 					var selection = _netApp?.ActiveWindow?.Selection;
 					return selection != null ? new PowerPointSelectionContext(selection) : null;
 				}
-				catch
+				catch (Exception ex)
 				{
+					AdapterDiagnostics.Catch(ex, "PowerPointContext.Selection");
 					return null;
 				}
 			}

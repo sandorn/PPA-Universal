@@ -42,8 +42,9 @@ namespace PPA.Adapter.PowerPoint
 				{
 					commandBars = app.CommandBars;
 				}
-				catch
+				catch (Exception ex)
 				{
+					AdapterDiagnostics.Catch(ex, "PowerPointIdMsoCommandExecutor.TryExecute");
 					// 部分环境可能不支持 CommandBars
 				}
 

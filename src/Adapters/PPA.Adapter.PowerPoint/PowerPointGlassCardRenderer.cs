@@ -69,8 +69,9 @@ namespace PPA.Adapter.PowerPoint
 							shape.Line.ForeColor.ObjectThemeColor = (MsoThemeColorIndex)config.BorderColorIndex;
 							borderSet = true;
 						}
-						catch
+						catch (Exception ex)
 						{
+							AdapterDiagnostics.Catch(ex, "PowerPointGlassCardRenderer.RenderGlassCard");
 							// 忽略主题色设置失败，后续回退到白色
 						}
 					}
@@ -105,14 +106,14 @@ namespace PPA.Adapter.PowerPoint
 							{
 								fill.GradientStops.Insert(16777215, position, transparency);
 							}
-							catch { }
+							catch (Exception ex) { AdapterDiagnostics.Catch(ex, "PowerPointGlassCardRenderer.RenderGlassCard"); }
 						}
 
 						// 设置渐变角度
 						fill.GradientAngle = config.GradientDirection;
 					}
 				}
-				catch { }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "PowerPointGlassCardRenderer.RenderGlassCard"); }
 
 				// 圆角调整（NetOffice 里 Adjustments 是个集合）
 				// PowerPoint 圆角矩形通常用 Adjustments[1] 控制圆角大小，值范围 0-1 左右
@@ -133,7 +134,7 @@ namespace PPA.Adapter.PowerPoint
 					shadow.OffsetY = 7.1f; // 垂直偏移
 										   // shadow.Size = 100f;     // 大小 100%
 				}
-				catch { }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "PowerPointGlassCardRenderer.RenderGlassCard"); }
 
 				_logger.LogInformation($"成功创建 PowerPoint 卡片形状: {shape.Name}");
 			}

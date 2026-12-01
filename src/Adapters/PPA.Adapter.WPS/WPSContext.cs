@@ -1,5 +1,7 @@
+using System;
 using PPA.Core.Abstraction;
 using PPA.Core.Configuration;
+using PPA.Logging;
 
 namespace PPA.Adapter.WPS
 {
@@ -32,8 +34,9 @@ namespace PPA.Adapter.WPS
 					dynamic pres = _app?.ActivePresentation;
 					return pres != null ? new WPSPresentationContext(pres, _slideWidthFallback, _slideHeightFallback) : null;
 				}
-				catch
+				catch (Exception ex)
 				{
+					AdapterDiagnostics.Catch(ex, "WPSContext.ActivePresentation");
 					return null;
 				}
 			}
@@ -48,8 +51,9 @@ namespace PPA.Adapter.WPS
 					dynamic window = _app?.ActiveWindow;
 					return window != null ? new WPSWindowContext(window) : null;
 				}
-				catch
+				catch (Exception ex)
 				{
+					AdapterDiagnostics.Catch(ex, "WPSContext.ActiveWindow");
 					return null;
 				}
 			}
@@ -64,8 +68,9 @@ namespace PPA.Adapter.WPS
 					dynamic selection = _app?.ActiveWindow?.Selection;
 					return selection != null ? new WPSSelectionContext(selection) : null;
 				}
-				catch
+				catch (Exception ex)
 				{
+					AdapterDiagnostics.Catch(ex, "WPSContext.Selection");
 					return null;
 				}
 			}
@@ -108,7 +113,7 @@ namespace PPA.Adapter.WPS
 			get
 			{
 				try { return _app?.Name; }
-				catch { return "WPS 演示"; }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "WPSContext.ApplicationName"); return "WPS 演示"; }
 			}
 		}
 
@@ -120,7 +125,7 @@ namespace PPA.Adapter.WPS
 			get
 			{
 				try { return _app?.Version; }
-				catch { return "Unknown"; }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "WPSContext.Version"); return "Unknown"; }
 			}
 		}
 	}

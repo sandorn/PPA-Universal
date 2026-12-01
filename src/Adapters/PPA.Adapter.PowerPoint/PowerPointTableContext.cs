@@ -1,5 +1,7 @@
+using System;
 using PPA.Core.Abstraction;
 using NETOP = NetOffice.PowerPointApi;
+using PPA.Logging;
 
 namespace PPA.Adapter.PowerPoint
 {
@@ -29,8 +31,9 @@ namespace PPA.Adapter.PowerPoint
 				var cell = _table.Cell(row, column);
 				return cell != null ? new PowerPointCellContext(cell, row, column) : null;
 			}
-			catch
+			catch (Exception ex)
 			{
+				AdapterDiagnostics.Catch(ex, "PowerPointTableContext.GetCell");
 				return null;
 			}
 		}
@@ -42,8 +45,9 @@ namespace PPA.Adapter.PowerPoint
 				if (row < 1 || row > RowCount) return 0;
 				return _table.Rows[row].Height;
 			}
-			catch
+			catch (Exception ex)
 			{
+				AdapterDiagnostics.Catch(ex, "PowerPointTableContext.GetRowHeight");
 				return 0;
 			}
 		}
@@ -55,7 +59,7 @@ namespace PPA.Adapter.PowerPoint
 				if (row < 1 || row > RowCount) return;
 				_table.Rows[row].Height = height;
 			}
-			catch { }
+			catch (Exception ex) { AdapterDiagnostics.Catch(ex, "PowerPointTableContext.SetRowHeight"); }
 		}
 
 		public float GetColumnWidth(int column)
@@ -65,8 +69,9 @@ namespace PPA.Adapter.PowerPoint
 				if (column < 1 || column > ColumnCount) return 0;
 				return _table.Columns[column].Width;
 			}
-			catch
+			catch (Exception ex)
 			{
+				AdapterDiagnostics.Catch(ex, "PowerPointTableContext.GetColumnWidth");
 				return 0;
 			}
 		}
@@ -78,7 +83,7 @@ namespace PPA.Adapter.PowerPoint
 				if (column < 1 || column > ColumnCount) return;
 				_table.Columns[column].Width = width;
 			}
-			catch { }
+			catch (Exception ex) { AdapterDiagnostics.Catch(ex, "PowerPointTableContext.SetColumnWidth"); }
 		}
 
 		public void ApplyStyle(string styleId)
@@ -88,7 +93,7 @@ namespace PPA.Adapter.PowerPoint
 				if (string.IsNullOrEmpty(styleId) || _table == null) return;
 				_table.ApplyStyle(styleId, false);
 			}
-			catch { }
+			catch (Exception ex) { AdapterDiagnostics.Catch(ex, "PowerPointTableContext.ApplyStyle"); }
 		}
 
 		public void SetTableOptions(bool firstRow, bool firstCol, bool lastRow, bool lastCol, bool horizBanding, bool vertBanding)
@@ -103,7 +108,7 @@ namespace PPA.Adapter.PowerPoint
 				_table.HorizBanding = horizBanding;
 				_table.VertBanding = vertBanding;
 			}
-			catch { }
+			catch (Exception ex) { AdapterDiagnostics.Catch(ex, "PowerPointTableContext.SetTableOptions"); }
 		}
 
 		public object NativeTable => _table;

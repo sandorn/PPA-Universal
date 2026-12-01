@@ -114,6 +114,21 @@ namespace PPA.Universal
 
 		private void InitializeDIContainer()
 		{
+			// 重连（禁用后重新启用加载项）时先释放旧容器，避免旧 ServiceProvider 与
+			// NetOffice 包装器泄漏，也防止服务继续持有已失效的宿主对象。
+			if (_serviceProvider is IDisposable oldDisposable)
+			{
+				try
+				{
+					oldDisposable.Dispose();
+				}
+				catch (Exception ex)
+				{
+					_logger?.LogWarning($"释放旧 DI 容器失败: {ex.Message}");
+				}
+			}
+			_serviceProvider = null;
+
 			var services = new ServiceCollection();
 
 			// 注册核心服务
@@ -165,6 +180,9 @@ namespace PPA.Universal
 
 			// 获取日志服务
 			_logger = _serviceProvider.GetService<ILogger>() ?? NullLogger.Instance;
+
+			// 适配器上下文无法走 DI 拿日志器，通过静态诊断通道注入（见 AdapterDiagnostics）
+			AdapterDiagnostics.Logger = _logger;
 
 			// 诊断配置路径，避免过多的详细调试日志
 			try
@@ -229,6 +247,7 @@ namespace PPA.Universal
 				}
 				_serviceProvider = null;
 				_app = null;
+				AdapterDiagnostics.Logger = null;
 			}
 			catch (Exception ex)
 			{

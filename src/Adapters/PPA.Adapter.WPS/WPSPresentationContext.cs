@@ -1,5 +1,7 @@
+using System;
 using PPA.Core.Abstraction;
 using PPA.Core.Configuration;
+using PPA.Logging;
 
 namespace PPA.Adapter.WPS
 {
@@ -26,7 +28,7 @@ namespace PPA.Adapter.WPS
 			get
 			{
 				try { return _presentation?.Name ?? string.Empty; }
-				catch { return string.Empty; }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "WPSPresentationContext.Name"); return string.Empty; }
 			}
 		}
 
@@ -35,7 +37,7 @@ namespace PPA.Adapter.WPS
 			get
 			{
 				try { return _presentation?.FullName ?? string.Empty; }
-				catch { return string.Empty; }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "WPSPresentationContext.FullName"); return string.Empty; }
 			}
 		}
 
@@ -44,7 +46,7 @@ namespace PPA.Adapter.WPS
 			get
 			{
 				try { return _presentation?.Slides?.Count ?? 0; }
-				catch { return 0; }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "WPSPresentationContext.SlideCount"); return 0; }
 			}
 		}
 
@@ -53,7 +55,7 @@ namespace PPA.Adapter.WPS
 			get
 			{
 				try { return _presentation?.PageSetup?.SlideWidth ?? _slideWidthFallback; }
-				catch { return _slideWidthFallback; }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "WPSPresentationContext.SlideWidth"); return _slideWidthFallback; }
 			}
 		}
 
@@ -62,7 +64,7 @@ namespace PPA.Adapter.WPS
 			get
 			{
 				try { return _presentation?.PageSetup?.SlideHeight ?? _slideHeightFallback; }
-				catch { return _slideHeightFallback; }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "WPSPresentationContext.SlideHeight"); return _slideHeightFallback; }
 			}
 		}
 
@@ -74,8 +76,9 @@ namespace PPA.Adapter.WPS
 				dynamic slide = _presentation.Slides[index];
 				return slide != null ? new WPSSlideContext(slide) : null;
 			}
-			catch
+			catch (Exception ex)
 			{
+				AdapterDiagnostics.Catch(ex, "WPSPresentationContext.GetSlide");
 				return null;
 			}
 		}

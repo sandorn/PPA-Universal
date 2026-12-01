@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using PPA.Core.Abstraction;
 using NETOP = NetOffice.PowerPointApi;
+using PPA.Logging;
 
 namespace PPA.Adapter.PowerPoint
 {
@@ -39,8 +41,9 @@ namespace PPA.Adapter.PowerPoint
 							return SelectionType.None;
 					}
 				}
-				catch
+				catch (Exception ex)
 				{
+					AdapterDiagnostics.Catch(ex, "PowerPointSelectionContext.Type");
 					return SelectionType.None;
 				}
 			}
@@ -56,8 +59,9 @@ namespace PPA.Adapter.PowerPoint
 				{
 					return _selection?.ShapeRange?.Count ?? 0;
 				}
-				catch
+				catch (Exception ex)
 				{
+					AdapterDiagnostics.Catch(ex, "PowerPointSelectionContext.ShapeCount");
 					return 0;
 				}
 			}

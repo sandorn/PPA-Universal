@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using PPA.Core.Abstraction;
+using PPA.Logging;
 
 namespace PPA.Adapter.WPS
 {
@@ -20,7 +22,7 @@ namespace PPA.Adapter.WPS
 			get
 			{
 				try { return _slide?.SlideIndex ?? 0; }
-				catch { return 0; }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "WPSSlideContext.SlideIndex"); return 0; }
 			}
 		}
 
@@ -29,7 +31,7 @@ namespace PPA.Adapter.WPS
 			get
 			{
 				try { return _slide?.SlideNumber ?? 0; }
-				catch { return 0; }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "WPSSlideContext.SlideNumber"); return 0; }
 			}
 		}
 
@@ -38,7 +40,7 @@ namespace PPA.Adapter.WPS
 			get
 			{
 				try { return _slide?.Shapes?.Count ?? 0; }
-				catch { return 0; }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "WPSSlideContext.ShapeCount"); return 0; }
 			}
 		}
 
@@ -56,8 +58,9 @@ namespace PPA.Adapter.WPS
 					{
 						shape = _slide.Shapes[i];
 					}
-					catch
+					catch (Exception ex)
 					{
+						AdapterDiagnostics.Catch(ex, "WPSSlideContext.Shapes");
 						continue;
 					}
 

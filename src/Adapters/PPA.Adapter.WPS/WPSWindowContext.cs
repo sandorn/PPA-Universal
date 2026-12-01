@@ -1,4 +1,6 @@
+using System;
 using PPA.Core.Abstraction;
+using PPA.Logging;
 
 namespace PPA.Adapter.WPS
 {
@@ -41,8 +43,9 @@ namespace PPA.Adapter.WPS
 							return ViewType.Normal;
 					}
 				}
-				catch
+				catch (Exception ex)
 				{
+					AdapterDiagnostics.Catch(ex, "WPSWindowContext.ViewType");
 					return ViewType.Normal;
 				}
 			}
@@ -57,8 +60,9 @@ namespace PPA.Adapter.WPS
 					dynamic slide = _window?.View?.Slide;
 					return slide != null ? new WPSSlideContext(slide) : null;
 				}
-				catch
+				catch (Exception ex)
 				{
+					AdapterDiagnostics.Catch(ex, "WPSWindowContext.ActiveSlide");
 					return null;
 				}
 			}
@@ -69,12 +73,12 @@ namespace PPA.Adapter.WPS
 			get
 			{
 				try { return _window?.View?.Zoom ?? 100; }
-				catch { return 100; }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "WPSWindowContext.Zoom"); return 100; }
 			}
 			set
 			{
 				try { if (_window?.View != null) _window.View.Zoom = value; }
-				catch { }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "WPSWindowContext.Zoom"); }
 			}
 		}
 

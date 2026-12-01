@@ -1,5 +1,7 @@
+using System;
 using PPA.Core.Abstraction;
 using NETOP = NetOffice.PowerPointApi;
+using PPA.Logging;
 
 namespace PPA.Adapter.PowerPoint
 {
@@ -46,8 +48,9 @@ namespace PPA.Adapter.PowerPoint
 							return ViewType.Normal;
 					}
 				}
-				catch
+				catch (Exception ex)
 				{
+					AdapterDiagnostics.Catch(ex, "PowerPointWindowContext.ViewType");
 					return ViewType.Normal;
 				}
 			}
@@ -63,8 +66,9 @@ namespace PPA.Adapter.PowerPoint
 					var slide = view?.Slide as NETOP.Slide;
 					return slide != null ? new PowerPointSlideContext(slide) : null;
 				}
-				catch
+				catch (Exception ex)
 				{
+					AdapterDiagnostics.Catch(ex, "PowerPointWindowContext.ActiveSlide");
 					return null;
 				}
 			}
@@ -75,12 +79,12 @@ namespace PPA.Adapter.PowerPoint
 			get
 			{
 				try { return _window?.View?.Zoom ?? 100; }
-				catch { return 100; }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "PowerPointWindowContext.Zoom"); return 100; }
 			}
 			set
 			{
 				try { if (_window?.View != null) _window.View.Zoom = value; }
-				catch { }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "PowerPointWindowContext.Zoom"); }
 			}
 		}
 

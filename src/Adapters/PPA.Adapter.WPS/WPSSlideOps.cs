@@ -23,13 +23,13 @@ namespace PPA.Adapter.WPS
 
 			int count = 0;
 			try { count = dynSlide.Shapes.Count; }
-			catch { yield break; }
+			catch (Exception ex) { AdapterDiagnostics.Catch(ex, "WPSSlideOps.GetShapes"); yield break; }
 
 			for (int i = 1; i <= count; i++)
 			{
 				object shape = null;
 				try { shape = dynSlide.Shapes[i]; }
-				catch { continue; }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "WPSSlideOps.GetShapes"); continue; }
 
 				if (shape != null)
 				{
@@ -42,7 +42,7 @@ namespace PPA.Adapter.WPS
 		{
 			dynamic dynSlide = slide;
 			try { return dynSlide?.Shapes?.Count ?? 0; }
-			catch { return 0; }
+			catch (Exception ex) { AdapterDiagnostics.Catch(ex, "WPSSlideOps.GetShapeCount"); return 0; }
 		}
 
 		public object AddShape(object slide, ShapeType type, ShapeRect bounds)
@@ -106,7 +106,7 @@ namespace PPA.Adapter.WPS
 		{
 			dynamic dynSlide = slide;
 			try { return dynSlide?.SlideIndex ?? 0; }
-			catch { return 0; }
+			catch (Exception ex) { AdapterDiagnostics.Catch(ex, "WPSSlideOps.GetSlideIndex"); return 0; }
 		}
 
 		public void MoveSlide(object slide, int newIndex)

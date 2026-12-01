@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using PPA.Core.Abstraction;
+using PPA.Logging;
 
 namespace PPA.Adapter.WPS
 {
@@ -36,8 +38,9 @@ namespace PPA.Adapter.WPS
 							return SelectionType.None;
 					}
 				}
-				catch
+				catch (Exception ex)
 				{
+					AdapterDiagnostics.Catch(ex, "WPSSelectionContext.Type");
 					return SelectionType.None;
 				}
 			}
@@ -53,8 +56,9 @@ namespace PPA.Adapter.WPS
 				{
 					return _selection?.ShapeRange?.Count ?? 0;
 				}
-				catch
+				catch (Exception ex)
 				{
+					AdapterDiagnostics.Catch(ex, "WPSSelectionContext.ShapeCount");
 					return 0;
 				}
 			}
@@ -69,8 +73,9 @@ namespace PPA.Adapter.WPS
 				{
 					shapeRange = _selection?.ShapeRange;
 				}
-				catch
+				catch (Exception ex)
 				{
+					AdapterDiagnostics.Catch(ex, "WPSSelectionContext.SelectedShapes");
 					yield break;
 				}
 
@@ -84,8 +89,9 @@ namespace PPA.Adapter.WPS
 					{
 						shape = shapeRange[i];
 					}
-					catch
+					catch (Exception ex)
 					{
+						AdapterDiagnostics.Catch(ex, "WPSSelectionContext.SelectedShapes");
 						continue;
 					}
 
@@ -107,7 +113,7 @@ namespace PPA.Adapter.WPS
 			get
 			{
 				try { return _selection?.ShapeRange; }
-				catch { return null; }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "WPSSelectionContext.ShapeRange"); return null; }
 			}
 		}
 	}

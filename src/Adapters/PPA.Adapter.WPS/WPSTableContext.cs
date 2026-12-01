@@ -1,4 +1,6 @@
+using System;
 using PPA.Core.Abstraction;
+using PPA.Logging;
 
 namespace PPA.Adapter.WPS
 {
@@ -19,7 +21,7 @@ namespace PPA.Adapter.WPS
 			get
 			{
 				try { return _table?.Rows?.Count ?? 0; }
-				catch { return 0; }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "WPSTableContext.RowCount"); return 0; }
 			}
 		}
 
@@ -28,7 +30,7 @@ namespace PPA.Adapter.WPS
 			get
 			{
 				try { return _table?.Columns?.Count ?? 0; }
-				catch { return 0; }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "WPSTableContext.ColumnCount"); return 0; }
 			}
 		}
 
@@ -42,8 +44,9 @@ namespace PPA.Adapter.WPS
 				dynamic cell = _table.Cell(row, column);
 				return cell != null ? new WPSCellContext(cell, row, column) : null;
 			}
-			catch
+			catch (Exception ex)
 			{
+				AdapterDiagnostics.Catch(ex, "WPSTableContext.GetCell");
 				return null;
 			}
 		}
@@ -55,8 +58,9 @@ namespace PPA.Adapter.WPS
 				if (row < 1 || row > RowCount) return 0;
 				return (float)(_table.Rows[row].Height ?? 0);
 			}
-			catch
+			catch (Exception ex)
 			{
+				AdapterDiagnostics.Catch(ex, "WPSTableContext.GetRowHeight");
 				return 0;
 			}
 		}
@@ -68,7 +72,7 @@ namespace PPA.Adapter.WPS
 				if (row < 1 || row > RowCount) return;
 				_table.Rows[row].Height = height;
 			}
-			catch { }
+			catch (Exception ex) { AdapterDiagnostics.Catch(ex, "WPSTableContext.SetRowHeight"); }
 		}
 
 		public float GetColumnWidth(int column)
@@ -78,8 +82,9 @@ namespace PPA.Adapter.WPS
 				if (column < 1 || column > ColumnCount) return 0;
 				return (float)(_table.Columns[column].Width ?? 0);
 			}
-			catch
+			catch (Exception ex)
 			{
+				AdapterDiagnostics.Catch(ex, "WPSTableContext.GetColumnWidth");
 				return 0;
 			}
 		}
@@ -91,7 +96,7 @@ namespace PPA.Adapter.WPS
 				if (column < 1 || column > ColumnCount) return;
 				_table.Columns[column].Width = width;
 			}
-			catch { }
+			catch (Exception ex) { AdapterDiagnostics.Catch(ex, "WPSTableContext.SetColumnWidth"); }
 		}
 
 		public void ApplyStyle(string styleId)
@@ -100,7 +105,7 @@ namespace PPA.Adapter.WPS
 			{
 				if (string.IsNullOrEmpty(styleId) || _table == null) return;
 			}
-			catch { }
+			catch (Exception ex) { AdapterDiagnostics.Catch(ex, "WPSTableContext.ApplyStyle"); }
 		}
 
 		public void SetTableOptions(bool firstRow, bool firstCol, bool lastRow, bool lastCol, bool horizBanding, bool vertBanding)
@@ -115,7 +120,7 @@ namespace PPA.Adapter.WPS
 				_table.HorizBanding = horizBanding;
 				_table.VertBanding = vertBanding;
 			}
-			catch { }
+			catch (Exception ex) { AdapterDiagnostics.Catch(ex, "WPSTableContext.SetTableOptions"); }
 		}
 
 		public object NativeTable => _table;

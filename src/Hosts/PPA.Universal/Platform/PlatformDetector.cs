@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using PPA.Adapter.WPS;
 using PPA.Core.Abstraction;
+using PPA.Logging;
 
 namespace PPA.Universal.Platform
 {
@@ -66,8 +67,9 @@ namespace PPA.Universal.Platform
 				var type = Type.GetTypeFromProgID("PowerPoint.Application");
 				return type != null;
 			}
-			catch
+			catch (Exception ex)
 			{
+				AdapterDiagnostics.Catch(ex, "PlatformDetector.IsPowerPointInstalled");
 				return false;
 			}
 		}
@@ -82,8 +84,9 @@ namespace PPA.Universal.Platform
 				var processes = Process.GetProcessesByName("POWERPNT");
 				return processes.Length > 0;
 			}
-			catch
+			catch (Exception ex)
 			{
+				AdapterDiagnostics.Catch(ex, "PlatformDetector.IsPowerPointRunning");
 				return false;
 			}
 		}
@@ -100,8 +103,9 @@ namespace PPA.Universal.Platform
 				var wpsProcesses = Process.GetProcessesByName("wps");
 				return wppProcesses.Length > 0 || wpsProcesses.Length > 0;
 			}
-			catch
+			catch (Exception ex)
 			{
+				AdapterDiagnostics.Catch(ex, "PlatformDetector.IsWPSRunning");
 				return false;
 			}
 		}
@@ -115,8 +119,9 @@ namespace PPA.Universal.Platform
 			{
 				return Marshal.GetActiveObject("PowerPoint.Application");
 			}
-			catch
+			catch (Exception ex)
 			{
+				AdapterDiagnostics.Catch(ex, "PlatformDetector.GetRunningPowerPoint");
 				return null;
 			}
 		}
@@ -180,7 +185,7 @@ namespace PPA.Universal.Platform
 						}
 					}
 				}
-				catch { }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "PlatformDetector.DetectFromApplication"); }
 
 				// 方法2: 检查应用程序名称
 				try
@@ -200,7 +205,7 @@ namespace PPA.Universal.Platform
 						}
 					}
 				}
-				catch { }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "PlatformDetector.DetectFromApplication"); }
 
 				// 方法3: 检查进程 - 如果 WPS 进程正在运行，且 PowerPoint 进程没有运行
 				if (IsWPSRunning() && !IsPowerPointRunning())
@@ -213,8 +218,9 @@ namespace PPA.Universal.Platform
 					return PlatformType.PowerPoint;
 				}
 			}
-			catch
+			catch (Exception ex)
 			{
+				AdapterDiagnostics.Catch(ex, "PlatformDetector.DetectFromApplication");
 				// 最后尝试通过进程检测
 				if (IsWPSRunning())
 					return PlatformType.WPS;

@@ -1,6 +1,8 @@
+using System;
 using PPA.Core.Abstraction;
 using PPA.Core.Configuration;
 using NETOP = NetOffice.PowerPointApi;
+using PPA.Logging;
 
 namespace PPA.Adapter.PowerPoint
 {
@@ -33,7 +35,7 @@ namespace PPA.Adapter.PowerPoint
 			get
 			{
 				try { return _presentation?.PageSetup?.SlideWidth ?? _slideWidthFallback; }
-				catch { return _slideWidthFallback; }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "PowerPointPresentationContext.SlideWidth"); return _slideWidthFallback; }
 			}
 		}
 
@@ -42,7 +44,7 @@ namespace PPA.Adapter.PowerPoint
 			get
 			{
 				try { return _presentation?.PageSetup?.SlideHeight ?? _slideHeightFallback; }
-				catch { return _slideHeightFallback; }
+				catch (Exception ex) { AdapterDiagnostics.Catch(ex, "PowerPointPresentationContext.SlideHeight"); return _slideHeightFallback; }
 			}
 		}
 
@@ -54,8 +56,9 @@ namespace PPA.Adapter.PowerPoint
 				var slide = _presentation.Slides[index];
 				return slide != null ? new PowerPointSlideContext(slide) : null;
 			}
-			catch
+			catch (Exception ex)
 			{
+				AdapterDiagnostics.Catch(ex, "PowerPointPresentationContext.GetSlide");
 				return null;
 			}
 		}

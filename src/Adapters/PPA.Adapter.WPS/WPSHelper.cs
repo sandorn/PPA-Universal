@@ -1,5 +1,6 @@
 using System;
 using System.Runtime.InteropServices;
+using PPA.Logging;
 
 namespace PPA.Adapter.WPS
 {
@@ -71,8 +72,9 @@ namespace PPA.Adapter.WPS
 				{
 					return Marshal.GetActiveObject(progId);
 				}
-				catch
+				catch (Exception ex)
 				{
+					AdapterDiagnostics.Catch(ex, "WPSHelper.GetRunningWPSApplication");
 					// 继续尝试下一个 ProgID
 				}
 			}
@@ -90,8 +92,9 @@ namespace PPA.Adapter.WPS
 				{
 					Marshal.ReleaseComObject(comObject);
 				}
-				catch
+				catch (Exception ex)
 				{
+					AdapterDiagnostics.Catch(ex, "WPSHelper.SafeRelease");
 					// 忽略释放错误
 				}
 			}
@@ -135,8 +138,9 @@ namespace PPA.Adapter.WPS
 					 name.Contains("Kingsoft") ||
 					 name.Contains("金山"));
 			}
-			catch
+			catch (Exception ex)
 			{
+				AdapterDiagnostics.Catch(ex, "WPSHelper.IsWPSApplication");
 				return false;
 			}
 		}

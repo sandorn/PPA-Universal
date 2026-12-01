@@ -57,7 +57,7 @@ namespace PPA.Adapter.WPS
 		{
 			dynamic dynShape = shape;
 			try { return (float)(dynShape?.Rotation ?? 0); }
-			catch { return 0; }
+			catch (Exception ex) { AdapterDiagnostics.Catch(ex, "WPSShapeOps.GetRotation"); return 0; }
 		}
 
 		public void SetRotation(object shape, float angle)
