@@ -41,7 +41,7 @@ namespace PPA.Adapter.WPS
 
 				_logger.LogInformation("开始在 WPS 上创建形状");
 
-			using var cleanup = new WPSHelper.ComCleanup();
+				using var cleanup = new WPSHelper.ComCleanup();
 
 				// 2. 创建圆角矩形 (msoShapeRoundedRectangle = 5)
 				// WPS dynamic 调用 AddShape
@@ -71,7 +71,7 @@ namespace PPA.Adapter.WPS
 					fill.Visible = -1; // msoTrue
 					try { fill.Solid(); } catch (Exception ex) { AdapterDiagnostics.Catch(ex, "WPSGlassCardRenderer.RenderGlassCard"); }
 					fill.ForeColor.RGB = WPSHelper.RgbColor.White;
-												   // 使用略高透明度，让背景内容更明显透出
+					// 使用略高透明度，让背景内容更明显透出
 					fill.Transparency = 0.35f;
 				}
 				catch (Exception ex)
@@ -79,10 +79,10 @@ namespace PPA.Adapter.WPS
 					AdapterDiagnostics.Catch(ex, "WPSGlassCardRenderer.RenderGlassCard");
 					// 渐变应用失败时，退回到简单半透明填充
 					dynamic fill2 = cleanup.Track(shape.Fill);
-						fill2.Visible = -1; // msoTrue
-						try { fill2.Solid(); } catch { }
+					fill2.Visible = -1; // msoTrue
+					try { fill2.Solid(); } catch { }
 					fill2.ForeColor.RGB = WPSHelper.RgbColor.White;
-						fill2.Transparency = 0.4f; // 稍明显的透明度
+					fill2.Transparency = 0.4f; // 稍明显的透明度
 				}
 
 				// 阴影：右下角柔和阴影（增强强度，确保在 WPS 中可见）
