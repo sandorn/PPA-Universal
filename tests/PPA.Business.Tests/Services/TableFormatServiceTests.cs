@@ -89,7 +89,10 @@ namespace PPA.Business.Tests.Services
 			var style = new RowStyle { TopBorder = BorderStyle.SolidTheme(13, 1.75f) };
 			var options = new TableFormatOptions
 			{
-				HeaderStyle = style, FormatDataRows = false, ApplyBorders = true, AutoNumberFormat = false
+				HeaderStyle = style,
+				FormatDataRows = false,
+				ApplyBorders = true,
+				AutoNumberFormat = false
 			};
 
 			CreateService().FormatTable(table, options);
@@ -106,7 +109,10 @@ namespace PPA.Business.Tests.Services
 			var style = new RowStyle { TopBorder = BorderStyle.SolidTheme(13, 1.75f) };
 			var options = new TableFormatOptions
 			{
-				HeaderStyle = style, FormatDataRows = false, ApplyBorders = false, AutoNumberFormat = false
+				HeaderStyle = style,
+				FormatDataRows = false,
+				ApplyBorders = false,
+				AutoNumberFormat = false
 			};
 
 			CreateService().FormatTable(table, options);
@@ -123,7 +129,10 @@ namespace PPA.Business.Tests.Services
 			var style = new RowStyle { FontName = "等线", FontSize = 15 };
 			var options = new TableFormatOptions
 			{
-				HeaderStyle = style, FormatDataRows = false, ApplyFont = false, AutoNumberFormat = false
+				HeaderStyle = style,
+				FormatDataRows = false,
+				ApplyFont = false,
+				AutoNumberFormat = false
 			};
 
 			CreateService().FormatTable(table, options);

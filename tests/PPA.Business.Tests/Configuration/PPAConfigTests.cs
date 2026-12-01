@@ -20,7 +20,7 @@ namespace PPA.Business.Tests.Configuration
 			try { Directory.Delete(_tempDir, true); } catch { }
 		}
 
-[Fact]
+		[Fact]
 		public void Reload_PicksUp_EditedFileInPlace()
 		{
 			var configPath = Path.Combine(_tempDir, "reload.xml");

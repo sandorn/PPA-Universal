@@ -37,7 +37,7 @@ namespace PPA.Business.Tests.Fakes
 		public void SetColumnWidth(int column, float width) { Calls.Add($"SetColumnWidth({column},{width})"); }
 		public void ApplyStyle(string styleId) { Calls.Add($"ApplyStyle({styleId})"); }
 		public void SetTableOptions(bool firstRow, bool firstCol, bool lastRow, bool lastCol, bool horizBanding, bool vertBanding)
-			{ Calls.Add("SetTableOptions"); }
+		{ Calls.Add("SetTableOptions"); }
 		public object NativeTable => "FakeNativeTable";
 
 		public FakeCellContext Cell(int row, int col) => Cells[(row, col)];
