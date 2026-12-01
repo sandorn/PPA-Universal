@@ -29,7 +29,7 @@
    - 批处理进度浮窗关窗中止、WPS 撤销合并确认弹窗
    - 「重载配置」正例（手改 XML 即生效）与反例（损坏文件报失败且行为不变）
 2. PowerPoint 禁用/启用加载项一轮，确认 P4b 无 COM 崩溃。
-3. 首次发版打 tag `v1.6.0` 前先同步 `AssemblyInfo.cs`（当前仍为 1.0.0.0，CI 版本门禁会拦截不一致）。
+3. ~~AssemblyInfo 与文档版本不一致~~ 已同步为 1.6.0（AssemblyVersion/FileVersion=1.6.0.0，InformationalVersion=1.6.0，产物实测核对），打 `v1.6.0` tag 即可通过 CI 版本门禁。
 
 ## 遗留可选深化（不阻塞）
 - P1 适配器行级批量原语（ITableContext.SetRowBorders/SetRowFont）未下沉，服务层缓存已达成目标性能
