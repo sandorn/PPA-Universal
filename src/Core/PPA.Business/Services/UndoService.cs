@@ -21,10 +21,15 @@ namespace PPA.Business.Services
 	{
 		private readonly ILogger _logger;
 
+		private bool _lastMergeSucceeded;
+
 		public UndoService(ILogger logger)
 		{
 			_logger = logger ?? NullLogger.Instance;
 		}
+
+		/// <inheritdoc/>
+		public bool LastUndoMergeSucceeded => _lastMergeSucceeded;
 
 		public bool StartNewUndoEntry(IApplicationContext context, string undoEntryName)
 		{
@@ -38,13 +43,15 @@ namespace PPA.Business.Services
 			try
 			{
 				var nativeApp = context.NativeApplication;
-				if (nativeApp == null) return false;
+				if (nativeApp == null) { _lastMergeSucceeded = false; return false; }
 
-				return TryStartNewUndoEntryPowerPoint(nativeApp, undoEntryName);
+				_lastMergeSucceeded = TryStartNewUndoEntryPowerPoint(nativeApp, undoEntryName);
+				return _lastMergeSucceeded;
 			}
 			catch (Exception ex)
 			{
 				_logger.LogDebug($"设置撤销边界失败: {ex.Message}");
+				_lastMergeSucceeded = false;
 				return false;
 			}
 		}
@@ -57,6 +64,8 @@ namespace PPA.Business.Services
 
 		public IDisposable CreateUndoScope(IApplicationContext context, string undoEntryName)
 		{
+			_lastMergeSucceeded = false;
+
 			if (context == null)
 			{
 				return new NullUndoScope();
@@ -66,12 +75,13 @@ namespace PPA.Business.Services
 			{
 				case PlatformType.PowerPoint:
 					// PowerPoint: 调用 StartNewUndoEntry 创建边界
-					TryStartNewUndoEntryPowerPoint(context.NativeApplication, undoEntryName);
+					_lastMergeSucceeded = TryStartNewUndoEntryPowerPoint(context.NativeApplication, undoEntryName);
 					return new NullUndoScope(); // PowerPoint 不需要结束调用
 
 				case PlatformType.WPS:
 					{
 						var wps = TryCreateWpsUndoScope(context, undoEntryName);
+						_lastMergeSucceeded = wps != null;
 						return wps ?? new NullUndoScope();
 					}
 

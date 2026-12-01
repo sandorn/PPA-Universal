@@ -656,7 +656,9 @@ namespace PPA.Universal.ComAddIn
 					return;
 				}
 
-				using (CreateUndoScope("格式化表格字体"))
+				var undoScope = CreateBatchUndoScope("格式化表格字体");
+				if (undoScope == null) return;
+				using (undoScope)
 				{
 					foreach (var shape in tableShapes)
 					{
@@ -702,7 +704,9 @@ namespace PPA.Universal.ComAddIn
 				var cfgRoot = UniversalIntegration.GetService<PPAConfig>();
 				var fontStyle = cfgRoot?.Text?.Font?.ToFontStyle() ?? PpaConfigTemplateFallbacks.TextBoxRibbonFontStyle();
 
-				using (CreateUndoScope("格式化文本框字体"))
+				var undoScope = CreateBatchUndoScope("格式化文本框字体");
+				if (undoScope == null) return;
+				using (undoScope)
 				{
 					textService.FormatTextBoxFont(textBoxShapes, fontStyle);
 				}
@@ -742,7 +746,9 @@ namespace PPA.Universal.ComAddIn
 					return;
 				}
 
-				using (CreateUndoScope("格式化图表字体"))
+				var undoScope = CreateBatchUndoScope("格式化图表字体");
+				if (undoScope == null) return;
+				using (undoScope)
 				{
 					// 由业务层从 PPAConfig 读取标题/图例字体；缺失时使用内置固定默认值
 					chartService.FormatChartFont(chartShapes, null);
@@ -835,7 +841,9 @@ namespace PPA.Universal.ComAddIn
 				// PowerPoint: 创建撤销边界
 				// WPS: 使用 BeginUndoGroup/EndUndoGroup 配对
 				var context = UniversalIntegration.Context;
-				using (CreateUndoScope("三线表格式化"))
+				var undoScope = CreateBatchUndoScope("三线表格式化");
+				if (undoScope == null) return;
+				using (undoScope)
 				{
 					TryClearTableFormatMenu(context);
 
@@ -873,7 +881,9 @@ namespace PPA.Universal.ComAddIn
 					return;
 				}
 
-				using (CreateUndoScope("全稿表格三线表"))
+				var undoScope = CreateBatchUndoScope("全稿表格三线表");
+				if (undoScope == null) return;
+				using (undoScope)
 				{
 					TryClearTableFormatMenu(context);
 					batch.FormatAllTables(context);
@@ -1049,6 +1059,46 @@ namespace PPA.Universal.ComAddIn
 				// 撤销作用域创建失败不应影响主操作
 			}
 			return new NullDisposable();
+		}
+
+		/// <summary>
+		/// 批量命令专用撤销作用域：若宿主未能开启一次撤销的合并边界
+		/// （典型为未暴露 UndoGroup API 的 WPS 版本），先向用户确认，
+		/// 避免大批量修改后无法一次回退。返回 null 表示用户取消，调用方须直接 return。
+		/// </summary>
+		private IDisposable CreateBatchUndoScope(string operationName)
+		{
+			IDisposable scope = null;
+			bool mergeOk = false;
+			try
+			{
+				var undoService = UniversalIntegration.GetService<IUndoService>();
+				var context = UniversalIntegration.Context;
+				if (undoService != null && context != null)
+				{
+					scope = undoService.CreateUndoScope(context, operationName);
+					mergeOk = undoService.LastUndoMergeSucceeded;
+				}
+			}
+			catch (Exception ex)
+			{
+				UniversalIntegration.Logger?.LogDebug($"创建批量撤销作用域失败: {ex.Message}");
+			}
+
+			if (!mergeOk)
+			{
+				var answer = ComDialogChrome.ConfirmWarning(
+					$"当前宿主无法将「{operationName}」合并为一次撤销记录。\n" +
+					"批量修改可能产生多条撤销步骤，需要多次 Ctrl+Z 才能完整回退。\n\n是否继续？");
+				if (answer != DialogResult.Yes)
+				{
+					if (scope != null) scope.Dispose();
+					UniversalIntegration.Logger?.LogInformation($"用户取消批量操作: {operationName}");
+					return null;
+				}
+			}
+
+			return scope ?? (IDisposable)new NullDisposable();
 		}
 
 		private class NullDisposable : IDisposable

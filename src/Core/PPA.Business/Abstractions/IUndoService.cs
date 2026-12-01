@@ -41,6 +41,13 @@ namespace PPA.Business.Abstractions
 		/// <param name="context">应用程序上下文</param>
 		/// <returns>如果支持返回 true</returns>
 		bool IsSupported(IApplicationContext context);
+
+		/// <summary>
+		/// 最近一次 <see cref="CreateUndoScope"/> 是否真正开启了「可一次撤销」的合并边界。
+		/// 为 false 时，批处理可能产生多条撤销记录（需多次 Ctrl+Z 才能完整回退），
+		/// 调用方应据此向用户确认或分块执行。默认 false。
+		/// </summary>
+		bool LastUndoMergeSucceeded { get; }
 	}
 }
 
