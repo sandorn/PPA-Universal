@@ -51,6 +51,7 @@ jobs:
           Write-Host "版本门禁通过: $expected"
 
       - name: Restore, build, test (Release)
+        shell: bash   # bash -e：dotnet build 失败即中止，避免 pwsh 吞错导致假绿
         run: |
           dotnet build src/PPA.Layered.sln -c Release
           dotnet test src/PPA.Layered.sln -c Release --no-build

@@ -13,17 +13,9 @@
     <ProjectReference Include="..\PPA.Universal\PPA.Universal.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Reference Include="Extensibility">
-      <HintPath>$(WINDIR)\assembly\GAC\Extensibility\7.0.3300.0__b03f5f7f11d50a3a\Extensibility.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="office">
-      <HintPath>$(WINDIR)\assembly\GAC_MSIL\office\15.0.0.0__71e9bce111e9429c\office.dll</HintPath>
-      <Private>false</Private>
-      <EmbedInteropTypes>true</EmbedInteropTypes>
-    </Reference>
-  </ItemGroup>
+  <!-- Extensibility / Microsoft.Office.Core interop types are hand-defined
+       in Interop/ComInteropDefs.cs (mirrors Office 15 PIA metadata), so the
+       build no longer depends on machine-local GAC HintPaths. -->
 
   <ItemGroup>
     <EmbeddedResource Include="Resources\PPARibbon.xml">
